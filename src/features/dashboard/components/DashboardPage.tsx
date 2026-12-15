@@ -3,21 +3,21 @@
 import { ProgressSummary } from './ProgressSummary';
 import { ActiveCourses } from './ActiveCourses';
 import { RecentActivity } from './RecentActivity';
-import { useAuthStore } from '@/src/shared/hooks/useAuthStore';
+import { useSession } from '../../auth/hooks/useSession';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useNotification } from '@/src/shared/providers/NotificationProvider';
 import DashboardLayout from './DashboardLayout';
 
 const DashboardPage = () => {
-  const { accessToken } = useAuthStore();
+  const { status } = useSession();
 
   const router = useRouter();
 
   const { notify } = useNotification();
 
   useEffect(() => {
-    if (!accessToken) {
+    if (status === 'anonymous') {
       notify({
         type: 'alert',
         message: '먼저 로그인해 주세요.',
@@ -26,7 +26,7 @@ const DashboardPage = () => {
         },
       });
     }
-  }, [accessToken, notify, router]);
+  }, [status, notify, router]);
 
   return (
     <DashboardLayout>

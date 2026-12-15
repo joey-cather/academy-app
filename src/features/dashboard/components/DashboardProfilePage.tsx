@@ -1,6 +1,6 @@
 'use client';
 
-import { useAuthStore } from '@/src/shared/hooks/useAuthStore';
+import { useSession } from '../../auth/hooks/useSession';
 import { useNotification } from '@/src/shared/providers/NotificationProvider';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
@@ -9,14 +9,14 @@ import UserInformation from './UserInformation';
 import EnrollmentHistory from './EnrollmentHistory';
 
 const DashboardProfilePage = () => {
-  const { accessToken } = useAuthStore();
+  const { status } = useSession();
 
   const router = useRouter();
 
   const { notify } = useNotification();
 
   useEffect(() => {
-    if (!accessToken) {
+    if (status === 'anonymous') {
       notify({
         type: 'alert',
         message: '먼저 로그인해 주세요.',
@@ -25,7 +25,7 @@ const DashboardProfilePage = () => {
         },
       });
     }
-  }, [accessToken, notify, router]);
+  }, [status, notify, router]);
 
   return (
     <DashboardLayout>

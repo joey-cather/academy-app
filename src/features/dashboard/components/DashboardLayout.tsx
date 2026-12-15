@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useRef, useState } from 'react';
-import { useMeQuery } from '../../auth/api/auth.queries';
+import { useSession } from '../../auth/hooks/useSession';
 import Link from 'next/link';
 
 interface DashboardLayoutProps {
@@ -7,7 +7,7 @@ interface DashboardLayoutProps {
 }
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
-  const { data: me, isLoading, isError } = useMeQuery();
+  const { status, user: me } = useSession();
 
   const [open, setOpen] = useState(false);
 
@@ -30,8 +30,9 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     };
   }, []);
 
-  if (isLoading) return <p className="text-center mt-8">로딩 중...</p>;
-  if (isError)
+  if (status === 'loading')
+    return <p className="text-center mt-8">로딩 중...</p>;
+  if (status === 'error')
     return <p className="text-center mt-8 text-red-600">오류 발생</p>;
 
   if (!me) return <div>로그인이 필요합니다.</div>;
