@@ -10,7 +10,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { server } from '@/src/mocks/server';
 import { useAuthStore } from '@/src/shared/hooks/useAuthStore';
 import { renderWithProviders } from '@/src/test/renderWithProviders';
-import { getDashboardData } from '../api/useDashboardQuery';
+import { getDashboardData } from '../api/dashboard.api';
 import DashboardCoursesPage from './DashboardCoursesPage';
 
 const router = vi.hoisted(() => ({ push: vi.fn() }));

@@ -1,6 +1,8 @@
 import { fireEvent, screen } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
+import { authKeys } from '@/src/features/auth/api/auth.keys';
+import { queryClient } from '@/src/shared/api/queryClient';
 import { users } from '@/src/mocks/data/users';
 import { server } from '@/src/mocks/server';
 import { useAuthStore } from '@/src/shared/hooks/useAuthStore';
@@ -85,14 +87,16 @@ describe('프로필 수정', () => {
     expect(
       await screen.findByText('회원 정보가 수정되었습니다.')
     ).toBeVisible();
-    expect(update).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({
-        id: user.id,
-        email: user.email,
-        name: changes.name,
-        password: changes.password,
-      })
-    );
+    expect(update).toHaveBeenCalledExactlyOnceWith({
+      id: user.id,
+      email: user.email,
+      name: changes.name,
+      password: changes.password,
+    });
+    expect(queryClient.getQueryData(authKeys.me)).toEqual({
+      ...user,
+      name: changes.name,
+    });
     expect(password).toHaveValue(changes.password);
     expect(confirmPassword).toHaveValue(changes.confirmPassword);
 
@@ -119,6 +123,7 @@ describe('프로필 수정', () => {
     submit();
 
     expect(await screen.findByText('수정에 실패했습니다.')).toBeVisible();
+    expect(queryClient.getQueryData(authKeys.me)).toEqual(user);
     fireEvent.click(screen.getByRole('button', { name: '확인' }));
     expect(name).toHaveValue(changes.name);
     expect(button).toBeEnabled();

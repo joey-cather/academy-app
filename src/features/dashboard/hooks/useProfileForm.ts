@@ -4,7 +4,7 @@ import {
   ProfileSchema,
   type ProfileFormValues,
 } from '../schemas/profile.schema';
-import { useProfileMutation } from '../api/useProfileMutation';
+import { useUpdateProfileMutation } from '../api/dashboard.mutations';
 import { useNotification } from '@/src/shared/providers/NotificationProvider';
 
 const useProfileForm = (userId?: number) => {
@@ -14,7 +14,7 @@ const useProfileForm = (userId?: number) => {
     mode: 'onSubmit',
   });
 
-  const { mutateAsync } = useProfileMutation();
+  const { mutateAsync } = useUpdateProfileMutation();
 
   const { notify } = useNotification();
 
@@ -28,7 +28,8 @@ const useProfileForm = (userId?: number) => {
     }
 
     try {
-      const response = await mutateAsync({ ...values, id: userId });
+      const { name, email, password } = values;
+      const response = await mutateAsync({ id: userId, name, email, password });
 
       notify({
         type: 'alert',

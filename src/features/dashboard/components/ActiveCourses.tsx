@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { useMeQuery } from '../../auth/api/auth.queries';
-import { useDashboardQuery } from '../api/useDashboardQuery';
+import { useDashboardQuery } from '../api/dashboard.queries';
 import CircularProgressBar from './CircularProgressBar';
 
 export const ActiveCourses = () => {

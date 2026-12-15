@@ -1,22 +1,20 @@
 'use client';
 
 import { useMeQuery } from '../../auth/api/auth.queries';
-import { useDashboardQuery } from '../api/useDashboardQuery';
+import { useSortedEnrollmentsQuery } from '../api/dashboard.queries';
 
 const EnrollmentHistory = () => {
   const { data: me } = useMeQuery();
 
-  const { data, isLoading, isError } = useDashboardQuery(me?.id);
+  const {
+    data: sortedEnrollments = [],
+    isLoading,
+    isError,
+  } = useSortedEnrollmentsQuery(me?.id);
 
   if (isLoading) return <div>대시보드 로딩중...</div>;
   if (isError)
     return <p className="text-center mt-8 text-red-600">오류 발생</p>;
-
-  const sortedEnrollments =
-    data?.sort(
-      (a, b) =>
-        new Date(b.enrolledAt).getTime() - new Date(a.enrolledAt).getTime()
-    ) ?? [];
 
   return (
     <section className="courses-section flex-[3] bg-zinc-50 dark:bg-zinc-800 p-6 rounded-xl shadow">

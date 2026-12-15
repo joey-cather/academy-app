@@ -2,34 +2,37 @@
 
 import Link from 'next/link';
 import { useMeQuery } from '../../auth/api/auth.queries';
-import { useDashboardQuery } from '../api/useDashboardQuery';
+import { useSortedEnrollmentsQuery } from '../api/dashboard.queries';
 import { useSearchStore } from '../hooks/useSearchStore';
 import CircularProgressBar from './CircularProgressBar';
 import Image from 'next/image';
 import { useNotification } from '@/src/shared/providers/NotificationProvider';
-import { useDashboardMutation } from '../api/useDashboardMutation';
+import { useCancelEnrollmentMutation } from '../api/dashboard.mutations';
 import { useCallback } from 'react';
 
 const DashboardCoursesList = () => {
   const { data: me } = useMeQuery();
 
-  const { data, isLoading, isError, refetch } = useDashboardQuery(me?.id);
+  const {
+    data: sortedEnrollments = [],
+    isLoading,
+    isError,
+  } = useSortedEnrollmentsQuery(me?.id);
 
   const { statusFilter, categoryFilter, searchKeyword } = useSearchStore();
 
   const { notify } = useNotification();
 
-  const { mutateAsync } = useDashboardMutation();
+  const { mutateAsync } = useCancelEnrollmentMutation();
 
   const handleCancelEnrollment = useCallback(
-    (enrollmentId: number) => {
+    (enrollmentId: number, userId: number) => {
       notify({
         type: 'confirm',
         message: '수강을 취소하시겠습니까?',
         onConfirm: async () => {
           try {
-            await mutateAsync({ id: enrollmentId });
-            refetch();
+            await mutateAsync({ id: enrollmentId, userId });
           } catch (error) {
             if (error instanceof Error) {
               notify({
@@ -41,18 +44,12 @@ const DashboardCoursesList = () => {
         },
       });
     },
-    [notify, mutateAsync, refetch]
+    [notify, mutateAsync]
   );
 
   if (isLoading) return <div>대시보드 로딩중...</div>;
   if (isError)
     return <p className="text-center mt-8 text-red-600">오류 발생</p>;
-
-  const sortedEnrollments =
-    data?.sort(
-      (a, b) =>
-        new Date(b.enrolledAt).getTime() - new Date(a.enrolledAt).getTime()
-    ) ?? [];
 
   const filtered = sortedEnrollments.filter((e) => {
     const matchStatus = statusFilter ? e.status === statusFilter : true;
@@ -157,7 +154,7 @@ const DashboardCoursesList = () => {
                   onClick={(event) => {
                     event.stopPropagation(); // Link 클릭 막기
                     event.preventDefault(); // 혹시 Link 기본 동작 막기
-                    handleCancelEnrollment(e.id);
+                    handleCancelEnrollment(e.id, e.userId);
                   }}
                   className="w-32 px-3 py-1 bg-rose-500 text-white rounded hover:bg-rose-400 text-sm"
                 >

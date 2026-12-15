@@ -8,7 +8,7 @@ import {
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { dashboardKeys } from '@/src/features/dashboard/api/dashboard.keys';
-import { getDashboardData } from '@/src/features/dashboard/api/useDashboardQuery';
+import { getDashboardData } from '@/src/features/dashboard/api/dashboard.api';
 import { courses, curriculum, reviews } from '@/src/mocks/data/courses';
 import { server } from '@/src/mocks/server';
 import { authKeys } from '@/src/features/auth/api/auth.keys';

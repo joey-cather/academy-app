@@ -1,7 +1,7 @@
 'use client';
 
 import { useMeQuery } from '../../auth/api/auth.queries';
-import { useDashboardQuery } from '../api/useDashboardQuery';
+import { useDashboardQuery } from '../api/dashboard.queries';
 
 export const ProgressSummary = () => {
   const { data: me } = useMeQuery();
