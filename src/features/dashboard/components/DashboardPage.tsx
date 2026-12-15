@@ -26,7 +26,7 @@ const DashboardPage = () => {
         },
       });
     }
-  }, [accessToken]);
+  }, [accessToken, notify, router]);
 
   return (
     <DashboardLayout>

@@ -5,7 +5,6 @@ import {
   type RegisterFormValues,
 } from '../schemas/register.schema';
 import { useRegisterMutation } from '../api/useRegisterMutation';
-import { useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useNotification } from '@/src/shared/providers/NotificationProvider';
 
@@ -22,29 +21,26 @@ const useRegisterForm = () => {
 
   const { notify } = useNotification();
 
-  const onSubmit = useCallback(
-    async (values: RegisterFormValues) => {
-      try {
-        const response = await mutateAsync(values);
+  const onSubmit = async (values: RegisterFormValues) => {
+    try {
+      const response = await mutateAsync(values);
 
+      notify({
+        type: 'alert',
+        message: response.message || '',
+        onConfirm: () => {
+          router.replace('/login');
+        },
+      });
+    } catch (error) {
+      if (error instanceof Error) {
         notify({
           type: 'alert',
-          message: response.message || '',
-          onConfirm: () => {
-            router.replace('/login');
-          },
+          message: error.message,
         });
-      } catch (error) {
-        if (error instanceof Error) {
-          notify({
-            type: 'alert',
-            message: error.message,
-          });
-        }
       }
-    },
-    [mutateAsync]
-  );
+    }
+  };
 
   return { ...form, handleSubmit: form.handleSubmit(onSubmit) };
 };

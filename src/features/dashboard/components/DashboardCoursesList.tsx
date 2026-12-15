@@ -41,7 +41,7 @@ const DashboardCoursesList = () => {
         },
       });
     },
-    [notify, mutateAsync]
+    [notify, mutateAsync, refetch]
   );
 
   if (isLoading) return <div>대시보드 로딩중...</div>;

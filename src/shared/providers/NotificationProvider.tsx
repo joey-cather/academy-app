@@ -1,5 +1,5 @@
 'use client';
-import { createContext, ReactNode, useContext, useState } from 'react';
+import { createContext, ReactNode, useContext, useMemo, useState } from 'react';
 import Notification from '../components/Notification';
 
 export type NotificationType = 'alert' | 'confirm';
@@ -31,7 +31,7 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
     null
   );
 
-  const notify = (options: NotificationOptions) => setNotification(options);
+  const contextValue = useMemo(() => ({ notify: setNotification }), []);
   const handleClose = () => setNotification(null);
 
   const handleConfirm = () => {
@@ -45,7 +45,7 @@ export const NotificationProvider = ({ children }: { children: ReactNode }) => {
   };
 
   return (
-    <NotificationContext.Provider value={{ notify }}>
+    <NotificationContext.Provider value={contextValue}>
       {children}
       {notification && (
         <Notification

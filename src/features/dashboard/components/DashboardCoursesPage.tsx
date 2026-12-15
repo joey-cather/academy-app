@@ -25,7 +25,7 @@ const DashboardCoursesPage = () => {
         },
       });
     }
-  }, [accessToken]);
+  }, [accessToken, notify, router]);
 
   return (
     <DashboardLayout>

@@ -33,19 +33,15 @@ const CoursesList = () => {
   const courses = data?.pages.flatMap((page) => page.items) ?? [];
   const total = data?.pages[0]?.total ?? 0;
 
-  const loadMoreHandler = () => {
-    if (hasNextPage && !isFetchingNextPage) {
-      fetchNextPage();
-    }
-  };
-
   useEffect(() => {
+    if (!hasNextPage || isFetchingNextPage) return;
+
     const handleScroll = () => {
       const nearBottom =
         window.innerHeight + document.documentElement.scrollTop >=
         document.documentElement.offsetHeight - 50;
       if (nearBottom) {
-        loadMoreHandler();
+        fetchNextPage();
       }
     };
 
