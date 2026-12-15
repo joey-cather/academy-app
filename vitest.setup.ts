@@ -1,37 +1,50 @@
-// vitest.setup.ts
-import '@testing-library/jest-dom'; // DOM 관련 커스텀 matcher
-import { vi } from 'vitest';
+import '@testing-library/jest-dom/vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest';
+import { useSearchStore } from './src/features/dashboard/hooks/useSearchStore';
+import { enrollments } from './src/mocks/data/enrollments';
+import { server } from './src/mocks/server';
+import { queryClient } from './src/shared/api/queryClient';
+import { useAuthStore } from './src/shared/hooks/useAuthStore';
 
-// -----------------------------------
-// 전역 localStorage / matchMedia mock
-// -----------------------------------
-Object.defineProperty(window, 'localStorage', {
-  value: (() => {
-    let store: Record<string, string> = {};
-    return {
-      getItem: (key: string) => store[key] ?? null,
-      setItem: (key: string, value: string) => {
-        store[key] = value;
-      },
-      removeItem: (key: string) => {
-        delete store[key];
-      },
-      clear: () => {
-        store = {};
-      },
-    };
-  })(),
+const initialEnrollments = structuredClone(enrollments);
+
+beforeAll(() => {
+  server.listen({ onUnhandledRequest: 'error' });
+
+  // 앱의 폼과 Provider가 같은 QueryClient를 사용하므로 테스트에서도 공유한다.
+  const defaults = queryClient.getDefaultOptions();
+  queryClient.setDefaultOptions({
+    ...defaults,
+    queries: { ...defaults.queries, retry: false },
+  });
 });
 
-Object.defineProperty(window, 'matchMedia', {
-  value: vi.fn().mockImplementation((query) => ({
+beforeEach(() => {
+  window.matchMedia = vi.fn().mockImplementation((query: string) => ({
     matches: false,
     media: query,
     onchange: null,
-    addListener: vi.fn(), // deprecated
+    addListener: vi.fn(),
     removeListener: vi.fn(),
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
     dispatchEvent: vi.fn(),
-  })),
+  }));
 });
+
+afterEach(() => {
+  server.resetHandlers();
+  // 수강 신청과 취소 핸들러가 직접 변경하는 배열을 원래 상태로 복구한다.
+  enrollments.splice(
+    0,
+    enrollments.length,
+    ...structuredClone(initialEnrollments)
+  );
+  queryClient.clear();
+  useAuthStore.setState(useAuthStore.getInitialState(), true);
+  useSearchStore.setState(useSearchStore.getInitialState(), true);
+  window.localStorage.clear();
+  delete document.documentElement.dataset.theme;
+});
+
+afterAll(() => server.close());
