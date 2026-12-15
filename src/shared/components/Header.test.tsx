@@ -62,8 +62,7 @@ vi.mock('@/src/shared/api/queryClient', () => ({
 // 시스템 테마 감지 결과를 테스트 케이스별로 바꿔 끼우기 위한 헬퍼다.
 const createMatchMediaImplementation =
   (matches: boolean) => (query: string) => ({
-    matches:
-      query === '(prefers-color-scheme: dark)' ? matches : false,
+    matches: query === '(prefers-color-scheme: dark)' ? matches : false,
     media: query,
     onchange: null,
     addListener: vi.fn(),
@@ -78,10 +77,7 @@ const renderHeader = () => render(<Header />);
 
 const getThemeToggle = (theme: 'light' | 'dark') =>
   screen.getByRole('button', {
-    name:
-      theme === 'dark'
-        ? /switch to light mode/i
-        : /switch to dark mode/i,
+    name: theme === 'dark' ? /switch to light mode/i : /switch to dark mode/i,
   });
 
 describe('Header dark mode toggle', () => {
