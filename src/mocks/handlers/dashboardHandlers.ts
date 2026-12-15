@@ -67,7 +67,7 @@ export const dashboardHandlers = [
       return HttpResponse.json({ message: 'Unauthorized' }, { status: 401 });
     }
 
-    const { id: userId, name, email, password } = await request.json();
+    const { id: userId } = await request.json();
     // 수정하는 로직
 
     return HttpResponse.json(

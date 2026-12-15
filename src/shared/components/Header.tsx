@@ -9,7 +9,16 @@ import { useNotification } from '../providers/NotificationProvider';
 
 const Header = () => {
   const { accessToken } = useAuthStore();
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    if (typeof window === 'undefined') return 'light';
+
+    const stored = localStorage.getItem('theme');
+    if (stored === 'light' || stored === 'dark') return stored;
+
+    return window.matchMedia('(prefers-color-scheme: dark)').matches
+      ? 'dark'
+      : 'light';
+  });
 
   const { mutateAsync: logout } = useLogoutMutation();
 
@@ -18,20 +27,12 @@ const Header = () => {
   const { notify } = useNotification();
 
   useEffect(() => {
-    const stored = localStorage.getItem('theme');
-    const prefersDark = window.matchMedia(
-      '(prefers-color-scheme: dark)'
-    ).matches;
-    const initial =
-      (stored as 'light' | 'dark' | null) ?? (prefersDark ? 'dark' : 'light');
-    setTheme(initial);
-    document.documentElement.dataset.theme = initial;
-  }, []);
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
 
   const handleToggleTheme = useCallback(() => {
     const next = theme === 'dark' ? 'light' : 'dark';
     setTheme(next);
-    document.documentElement.dataset.theme = next;
     localStorage.setItem('theme', next);
   }, [theme]);
 

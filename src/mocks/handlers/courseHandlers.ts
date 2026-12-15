@@ -62,16 +62,6 @@ export const courseHandlers = [
 
     const rawKeyword = searchParams.get('keyword') ?? undefined;
 
-    const filtered1 =
-      rawCategory && isCourseCategory(rawCategory) && rawKeyword
-        ? courses.filter((course) => {
-            const matchCategory = course.category === rawCategory;
-            const matchKeyword = course.title
-              .toLowerCase()
-              .includes(rawKeyword.toLowerCase());
-            return matchCategory && matchKeyword;
-          })
-        : courses;
     const filtered = courses.filter((course) => {
       const matchCategory =
         rawCategory && isCourseCategory(rawCategory)

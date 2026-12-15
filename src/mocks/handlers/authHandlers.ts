@@ -12,7 +12,7 @@ import { http, HttpResponse } from 'msw';
 import { users } from '../data/users';
 import { decodeToken } from '../utils/util';
 
-let mockRefreshToken = 'valid-refresh-token';
+const mockRefreshToken = 'valid-refresh-token';
 
 export const authHandlers = [
   // 로그인
@@ -83,7 +83,7 @@ export const authHandlers = [
     RegisterRequest,
     ApiResponse<RegisterResponse> | ApiErrorResponse
   >('/api/register', async ({ request }) => {
-    const { name, email, password } = await request.json();
+    const { email } = await request.json();
 
     const user = users.find((user) => user.email === email);
 

@@ -12,7 +12,7 @@ export const inquiryHandlers = [
     ContactRequest,
     ApiResponse<ContactResponse> | ApiErrorResponse
   >('/api/contact', async ({ request }) => {
-    const { name, email, subject, message } = await request.json();
+    await request.json();
 
     return HttpResponse.json(
       {

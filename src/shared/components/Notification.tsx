@@ -17,7 +17,11 @@ const Notification = ({ type, message, onConfirm, onCancel }: Props) => {
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
-        type === 'confirm' ? onCancel() : onConfirm();
+        if (type === 'confirm') {
+          onCancel();
+        } else {
+          onConfirm();
+        }
       }
     };
 

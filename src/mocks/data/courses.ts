@@ -1,13 +1,13 @@
-import {
+import type {
   Course,
-  courseCategories,
-  courseLevels,
   CurriculumItem,
   Review,
 } from '@/src/features/course/types/type';
-import { randomDate, randomPrice, randomThumbnail } from '../utils/util';
+import { randomThumbnail } from '../utils/util';
 
-//courses 화면에서 무한 스크롤 테스트용!
+// 무한 스크롤 테스트용 데이터
+// import { courseCategories, courseLevels } from '@/src/features/course/types/type';
+// import { randomDate, randomPrice } from '../utils/util';
 // export const courses: Course[] = Array.from({ length: 150 }, (_, i) => {
 //   const category = courseCategories[i % courseCategories.length];
 //   const level = courseLevels[i % courseLevels.length];
