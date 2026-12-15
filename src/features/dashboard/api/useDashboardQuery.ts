@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { dashboardKeys } from './dashboard.keys';
 import { DashboardEnrollment } from '../types/type';
 import { ApiErrorResponse } from '@/src/shared/types/type';
 import { apiGet } from '@/src/shared/lib/apiClient';
@@ -10,7 +11,7 @@ export const getDashboardData = async (): Promise<DashboardEnrollment[]> => {
 
 export const useDashboardQuery = (userId?: number) => {
   return useQuery<DashboardEnrollment[], ApiErrorResponse>({
-    queryKey: ['dashboard', userId],
+    queryKey: dashboardKeys.byUser(userId),
     queryFn: getDashboardData,
     enabled: !!userId,
   });

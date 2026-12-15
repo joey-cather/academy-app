@@ -1,7 +1,7 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { expect, it } from 'vitest';
-import { useCourseQuery } from '@/src/features/course/api/useCourseDetailquery';
+import { useCourseQuery } from '@/src/features/course/api/course.queries';
 import { courses } from '@/src/mocks/data/courses';
 import { server } from '@/src/mocks/server';
 import { TestProviders } from './renderWithProviders';

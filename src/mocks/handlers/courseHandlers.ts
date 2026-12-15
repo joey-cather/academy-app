@@ -8,6 +8,8 @@ import { courses, curriculum, reviews } from '../data/courses';
 import {
   Course,
   CourseWithInstructor,
+  CreateEnrollmentRequest,
+  CreateEnrollmentResponse,
   CurriculumItem,
   isCourseCategory,
   Review,
@@ -15,11 +17,7 @@ import {
 import { instructors } from '../data/instructors';
 import { decodeToken } from '../utils/util';
 import { enrollments } from '../data/enrollments';
-import {
-  DashboardCreateEnrollmentRequest,
-  DashboardCreateEnrollmentResponse,
-  Enrollment,
-} from '@/src/features/dashboard/types/type';
+import type { Enrollment } from '@/src/features/dashboard/types/type';
 
 export const courseHandlers = [
   // 주요 강좌 목록 조회
@@ -158,8 +156,8 @@ export const courseHandlers = [
 
   http.post<
     never,
-    DashboardCreateEnrollmentRequest,
-    ApiResponse<DashboardCreateEnrollmentResponse> | ApiErrorResponse
+    CreateEnrollmentRequest,
+    ApiResponse<CreateEnrollmentResponse> | ApiErrorResponse
   >('/api/courses/create/enrollment', async ({ request }) => {
     const authHeader = request.headers.get('Authorization');
 

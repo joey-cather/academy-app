@@ -1,4 +1,4 @@
-import { Instructor } from '../../instructor/types/type';
+import type { Instructor } from '../../instructor/types/type';
 
 export const courseCategories = [
   'english',
@@ -38,10 +38,14 @@ export interface CourseWithInstructor extends Course {
   instructor: Instructor;
 }
 
-export interface GetCoursesParams {
+export interface CourseFilters {
+  category?: CourseCategory;
+  keyword?: string;
+}
+
+export interface GetCoursesParams extends CourseFilters {
   page: number; // 현재 페이지
   pageSize: number; // 한 페이지의 item 수
-  category?: CourseCategory;
 }
 
 export interface CurriculumItem {
@@ -59,4 +63,14 @@ export interface Review {
   rating: number;
   content: string;
   createdAt: string;
+}
+
+export interface CreateEnrollmentRequest {
+  userId: number;
+  courseId: number;
+}
+
+export interface CreateEnrollmentResponse {
+  enrollmentId: number;
+  message?: string;
 }

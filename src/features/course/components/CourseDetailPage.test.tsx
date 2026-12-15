@@ -7,6 +7,7 @@ import {
 } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { dashboardKeys } from '@/src/features/dashboard/api/dashboard.keys';
 import { getDashboardData } from '@/src/features/dashboard/api/useDashboardQuery';
 import { courses, curriculum, reviews } from '@/src/mocks/data/courses';
 import { server } from '@/src/mocks/server';
@@ -107,7 +108,7 @@ describe('수강 신청', () => {
   const userId = 1;
   const newCourseId = 3;
   const dashboard = {
-    queryKey: ['dashboard', userId],
+    queryKey: dashboardKeys.byUser(userId),
     queryFn: getDashboardData,
   };
 
@@ -137,6 +138,8 @@ describe('수강 신청', () => {
   });
 
   it('확인하면 대시보드 캐시를 무효화하고 신청한 강의를 한 건 추가한다', async () => {
+    const otherUserKey = dashboardKeys.byUser(2);
+    queryClient.setQueryData(otherUserKey, []);
     const before = await queryClient.fetchQuery(dashboard);
     await openConfirmation(newCourseId);
     fireEvent.click(screen.getByRole('button', { name: '확인' }));
@@ -147,6 +150,7 @@ describe('수강 신청', () => {
     expect(queryClient.getQueryState(dashboard.queryKey)?.isInvalidated).toBe(
       true
     );
+    expect(queryClient.getQueryState(otherUserKey)?.isInvalidated).toBe(false);
     const after = await queryClient.fetchQuery(dashboard);
     expect(after).toHaveLength(before.length + 1);
     expect(after).toContainEqual(

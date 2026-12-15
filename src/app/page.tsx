@@ -2,7 +2,7 @@
 
 import Head from 'next/head';
 import Link from 'next/link';
-import { useMajorCoursesQuery } from '../features/course/api/useCoursesQuery';
+import { useMajorCoursesQuery } from '../features/course/api/course.queries';
 import { useRecentInstructorsQuery } from '../features/instructor/api/useInstructorsQuery';
 import Image from 'next/image';
 

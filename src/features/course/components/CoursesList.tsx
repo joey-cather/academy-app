@@ -1,6 +1,6 @@
 'use client';
 
-import { usePaginatedCoursesQuery } from '../api/useCoursesQuery';
+import { usePaginatedCoursesQuery } from '../api/course.queries';
 import { useSearchParams } from 'next/navigation';
 import CourseCard from './CourseCard';
 import { isCourseCategory } from '../types/type';

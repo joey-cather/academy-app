@@ -4,13 +4,13 @@ import {
   useCourseQuery,
   useCurriculumQuery,
   useReviewsQuery,
-} from '../api/useCourseDetailquery';
+} from '../api/course.queries';
 import { useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import CourseInformation from './CourseInformation';
 import CurriculumList from './CurriculumList';
 import ReviewsList from './ReviewsList';
-import { useCreateEnrollmentMutation } from '../api/useCourseMutation';
+import { useCreateEnrollmentMutation } from '../api/course.mutations';
 import { useNotification } from '@/src/shared/providers/NotificationProvider';
 import { useMeQuery } from '../../auth/api/auth.queries';
 
