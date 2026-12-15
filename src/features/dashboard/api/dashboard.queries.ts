@@ -1,12 +1,14 @@
 'use client';
 
 import { queryOptions, useQuery } from '@tanstack/react-query';
+import { queryPolicy } from '@/src/shared/api/queryPolicy';
 import type { DashboardEnrollment } from '../types/type';
 import { getDashboardData } from './dashboard.api';
 import { dashboardKeys } from './dashboard.keys';
 
 const dashboardOptions = (userId?: number) =>
   queryOptions({
+    ...queryPolicy.dashboard,
     queryKey: dashboardKeys.byUser(userId),
     queryFn: getDashboardData,
     enabled: !!userId,

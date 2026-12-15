@@ -1,10 +1,13 @@
 import { QueryClient } from '@tanstack/react-query';
+import { queryPolicy } from './queryPolicy';
 
-export const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: 1,
-      staleTime: 1000 * 60,
+export function createQueryClient() {
+  return new QueryClient({
+    defaultOptions: {
+      queries: queryPolicy.defaults,
+      mutations: { retry: false },
     },
-  },
-});
+  });
+}
+
+export const queryClient = createQueryClient();
