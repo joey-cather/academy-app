@@ -1,23 +1,12 @@
 'use client';
 
-import { useParams } from 'next/navigation';
-import { useReviewsQuery } from '../api/useCourseDetailquery';
 import { useState } from 'react';
+import type { Review } from '../types/type';
 
-const ReviewsList = () => {
-  const params = useParams();
-  const id = params.id;
-
-  if (typeof id !== 'string') {
-    return <div>Invalid course ID</div>;
-  }
-
-  const { data: reviews } = useReviewsQuery(id);
-
+const ReviewsList = ({ reviews }: { reviews: Review[] }) => {
   const [showReviewsAll, setShowReviewsAll] = useState(false);
 
-  const safeReviews = reviews || [];
-  const visibleReviews = showReviewsAll ? safeReviews : safeReviews.slice(0, 2);
+  const visibleReviews = showReviewsAll ? reviews : reviews.slice(0, 2);
 
   return (
     <section className="reviews bg-zinc-50 dark:bg-zinc-800 p-6 shadow-lg rounded-xl">
@@ -25,7 +14,7 @@ const ReviewsList = () => {
         수강 후기
       </h2>
       <ul className="space-y-6">
-        {safeReviews.length !== 0 ? (
+        {reviews.length !== 0 ? (
           visibleReviews.map((review) => (
             <li
               key={review.id}
@@ -51,7 +40,7 @@ const ReviewsList = () => {
           <p>수강 후기가 없습니다.</p>
         )}
 
-        {safeReviews.length > 2 && !showReviewsAll && (
+        {reviews.length > 2 && !showReviewsAll && (
           <div className="flex justify-center mt-6">
             <button
               onClick={() => setShowReviewsAll(true)}

@@ -1,6 +1,5 @@
 'use client';
 
-import { useParams } from 'next/navigation';
 import {
   useCourseQuery,
   useCurriculumQuery,
@@ -15,27 +14,26 @@ import { useCreateEnrollmentMutation } from '../api/useCourseMutation';
 import { useNotification } from '@/src/shared/providers/NotificationProvider';
 import { useMeQuery } from '../../auth/api/useMeQuery';
 
-const CourseDetailPage = () => {
-  const params = useParams();
-  const id = params.id;
-
-  if (typeof id !== 'string') {
-    return <div>Invalid course ID</div>;
-  }
-
+const CourseDetailPage = ({ courseId }: { courseId: string }) => {
   const { data: me } = useMeQuery();
 
   const {
     data: courseDetail,
     isLoading: isCourseLoading,
     isError: isCourseError,
-  } = useCourseQuery(id);
+  } = useCourseQuery(courseId);
 
-  const { isLoading: isCurriculumLoading, isError: isCurriculumError } =
-    useCurriculumQuery(id);
+  const {
+    data: curriculum = [],
+    isLoading: isCurriculumLoading,
+    isError: isCurriculumError,
+  } = useCurriculumQuery(courseId);
 
-  const { isLoading: isReviewsLoading, isError: isReviewsError } =
-    useReviewsQuery(id);
+  const {
+    data: reviews = [],
+    isLoading: isReviewsLoading,
+    isError: isReviewsError,
+  } = useReviewsQuery(courseId);
 
   const { notify } = useNotification();
 
@@ -54,7 +52,7 @@ const CourseDetailPage = () => {
           try {
             const response = await mutateAsync({
               userId,
-              courseId: Number(id),
+              courseId: Number(courseId),
             });
 
             notify({
@@ -72,7 +70,7 @@ const CourseDetailPage = () => {
         },
       });
     },
-    [notify, mutateAsync]
+    [notify, mutateAsync, courseId]
   );
 
   const isLoading = isCourseLoading || isCurriculumLoading || isReviewsLoading;
@@ -121,14 +119,14 @@ const CourseDetailPage = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-        <CourseInformation />
+        <CourseInformation courseDetail={courseDetail} />
 
         <div className="lg:col-span-2">
           {/* 커리큘럼 */}
-          <CurriculumList />
+          <CurriculumList curriculum={curriculum} />
 
           {/* 수강 후기 */}
-          <ReviewsList />
+          <ReviewsList reviews={reviews} />
         </div>
       </div>
     </div>

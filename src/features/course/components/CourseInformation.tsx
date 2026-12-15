@@ -1,27 +1,7 @@
-'use client';
-
-import { useParams } from 'next/navigation';
-import { useCourseQuery } from '../api/useCourseDetailquery';
 import Image from 'next/image';
+import type { Course } from '../types/type';
 
-const CourseInformation = () => {
-  const params = useParams();
-  const id = params.id;
-
-  if (typeof id !== 'string') {
-    return <div>Invalid course ID</div>;
-  }
-
-  const { data: courseDetail } = useCourseQuery(id);
-
-  if (!courseDetail) {
-    return (
-      <p className="mt-8 text-center text-zinc-600 dark:text-zinc-400">
-        데이터가 없습니다. 다시 시도해 주세요.
-      </p>
-    );
-  }
-
+const CourseInformation = ({ courseDetail }: { courseDetail: Course }) => {
   return (
     <div className="lg:col-span-3">
       {/* 강좌 썸네일 */}

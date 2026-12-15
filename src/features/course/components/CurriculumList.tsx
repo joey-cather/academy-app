@@ -1,25 +1,14 @@
 'use client';
 
-import { useParams } from 'next/navigation';
-import { useCurriculumQuery } from '../api/useCourseDetailquery';
 import { useState } from 'react';
+import type { CurriculumItem } from '../types/type';
 
-const CurriculumList = () => {
-  const params = useParams();
-  const id = params.id;
-
-  if (typeof id !== 'string') {
-    return <div>Invalid course ID</div>;
-  }
-
-  const { data: curriculum } = useCurriculumQuery(id);
-
+const CurriculumList = ({ curriculum }: { curriculum: CurriculumItem[] }) => {
   const [showCurriculumAll, setShowCurriculumAll] = useState(false);
 
-  const safeCurriculum = curriculum || [];
   const visibleCurriculum = showCurriculumAll
-    ? safeCurriculum
-    : safeCurriculum.slice(0, 2);
+    ? curriculum
+    : curriculum.slice(0, 2);
 
   return (
     <section className="curriculum bg-zinc-50 dark:bg-zinc-800 p-6 shadow-lg rounded-xl mb-8">
@@ -27,7 +16,7 @@ const CurriculumList = () => {
         커리큘럼
       </h2>
       <ul className="space-y-6">
-        {safeCurriculum.length !== 0 ? (
+        {curriculum.length !== 0 ? (
           visibleCurriculum.map((item) => (
             <li
               key={item.id}
@@ -48,7 +37,7 @@ const CurriculumList = () => {
           <>커리큘럼이 없습니다.</>
         )}
 
-        {safeCurriculum.length > 2 && !showCurriculumAll && (
+        {curriculum.length > 2 && !showCurriculumAll && (
           <div className="flex justify-center mt-6">
             <button
               onClick={() => setShowCurriculumAll(true)}
