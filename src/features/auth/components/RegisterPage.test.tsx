@@ -138,9 +138,7 @@ describe('회원가입', () => {
 
     expect(await screen.findByText('서버 점검 중입니다.')).toBeVisible();
     const { name, email, password } = validForm;
-    expect(register).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ name, email, password })
-    );
+    expect(register).toHaveBeenCalledExactlyOnceWith({ name, email, password });
     expect(button).toBeEnabled();
     expect(router.replace).not.toHaveBeenCalled();
   });

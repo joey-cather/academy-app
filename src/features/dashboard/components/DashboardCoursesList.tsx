@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useMeQuery } from '../../auth/api/useMeQuery';
+import { useMeQuery } from '../../auth/api/auth.queries';
 import { useDashboardQuery } from '../api/useDashboardQuery';
 import { useSearchStore } from '../hooks/useSearchStore';
 import CircularProgressBar from './CircularProgressBar';

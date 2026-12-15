@@ -1,10 +1,9 @@
 'use client';
 import Link from 'next/link';
 import { useAuthStore } from '../hooks/useAuthStore';
-import { useLogoutMutation } from '@/src/features/auth/api/useLogoutMutation';
+import { useLogoutMutation } from '@/src/features/auth/api/auth.mutations';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
-import { queryClient } from '@/src/shared/api/queryClient';
 import { useNotification } from '../providers/NotificationProvider';
 
 const Header = () => {
@@ -54,8 +53,6 @@ const Header = () => {
     try {
       const response = await logout();
       if (response.success) {
-        useAuthStore.getState().setAccessToken(null);
-        queryClient.invalidateQueries({ queryKey: ['me'] });
         router.replace('/');
       }
     } catch (error) {

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import useContactForm from '../hooks/useContactForm';
-import { useMeQuery } from '@/src/features/auth/api/useMeQuery';
+import { useMeQuery } from '@/src/features/auth/api/auth.queries';
 import { useEffect } from 'react';
 
 const ContactPage = () => {

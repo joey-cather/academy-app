@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getDashboardData } from '@/src/features/dashboard/api/useDashboardQuery';
 import { courses, curriculum, reviews } from '@/src/mocks/data/courses';
 import { server } from '@/src/mocks/server';
+import { authKeys } from '@/src/features/auth/api/auth.keys';
 import { queryClient } from '@/src/shared/api/queryClient';
 import { useAuthStore } from '@/src/shared/hooks/useAuthStore';
 import { renderWithProviders } from '@/src/test/renderWithProviders';
@@ -46,7 +47,9 @@ describe('강의 상세', () => {
     expect(
       screen.getByRole('link', { name: /강좌 목록으로 돌아가기/ })
     ).toHaveAttribute('href', '/courses');
-    await waitFor(() => expect(queryClient.getQueryData(['me'])).toBeNull());
+    await waitFor(() =>
+      expect(queryClient.getQueryData(authKeys.me)).toBeNull()
+    );
     expect(
       screen.queryByRole('button', { name: '수강 신청' })
     ).not.toBeInTheDocument();

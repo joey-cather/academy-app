@@ -6,7 +6,6 @@ const mockPush = vi.fn();
 const mockReplace = vi.fn();
 const mockNotify = vi.fn();
 const mockLogout = vi.fn();
-const setAccessToken = vi.fn();
 
 // Header가 기대하는 Next.js 컴포넌트/훅 의존성을 테스트용으로 고정한다.
 vi.mock('next/link', () => ({
@@ -29,19 +28,10 @@ vi.mock('next/navigation', () => ({
 }));
 
 vi.mock('../hooks/useAuthStore', () => ({
-  useAuthStore: Object.assign(
-    () => ({
-      accessToken: null,
-    }),
-    {
-      getState: () => ({
-        setAccessToken,
-      }),
-    }
-  ),
+  useAuthStore: () => ({ accessToken: null }),
 }));
 
-vi.mock('@/src/features/auth/api/useLogoutMutation', () => ({
+vi.mock('@/src/features/auth/api/auth.mutations', () => ({
   useLogoutMutation: () => ({
     mutateAsync: mockLogout,
   }),
@@ -51,12 +41,6 @@ vi.mock('../providers/NotificationProvider', () => ({
   useNotification: () => ({
     notify: mockNotify,
   }),
-}));
-
-vi.mock('@/src/shared/api/queryClient', () => ({
-  queryClient: {
-    invalidateQueries: vi.fn(),
-  },
 }));
 
 // 시스템 테마 감지 결과를 테스트 케이스별로 바꿔 끼우기 위한 헬퍼다.
@@ -89,7 +73,6 @@ describe('Header dark mode toggle', () => {
     mockReplace.mockReset();
     mockNotify.mockReset();
     mockLogout.mockReset();
-    setAccessToken.mockReset();
 
     vi.mocked(window.matchMedia).mockImplementation(
       createMatchMediaImplementation(false)

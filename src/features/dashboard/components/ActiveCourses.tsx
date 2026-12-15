@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useMeQuery } from '../../auth/api/useMeQuery';
+import { useMeQuery } from '../../auth/api/auth.queries';
 import { useDashboardQuery } from '../api/useDashboardQuery';
 import CircularProgressBar from './CircularProgressBar';
 

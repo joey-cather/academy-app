@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useRef, useState } from 'react';
-import { useMeQuery } from '../../auth/api/useMeQuery';
+import { useMeQuery } from '../../auth/api/auth.queries';
 import Link from 'next/link';
 
 interface DashboardLayoutProps {

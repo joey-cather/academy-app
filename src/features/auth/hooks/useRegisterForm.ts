@@ -4,7 +4,7 @@ import {
   RegisterFormSchema,
   type RegisterFormValues,
 } from '../schemas/register.schema';
-import { useRegisterMutation } from '../api/useRegisterMutation';
+import { useRegisterMutation } from '../api/auth.mutations';
 import { useRouter } from 'next/navigation';
 import { useNotification } from '@/src/shared/providers/NotificationProvider';
 
@@ -23,7 +23,8 @@ const useRegisterForm = () => {
 
   const onSubmit = async (values: RegisterFormValues) => {
     try {
-      const response = await mutateAsync(values);
+      const { name, email, password } = values;
+      const response = await mutateAsync({ name, email, password });
 
       notify({
         type: 'alert',

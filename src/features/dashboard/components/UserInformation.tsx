@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import useProfileForm from '../hooks/useProfileForm';
-import { useMeQuery } from '../../auth/api/useMeQuery';
+import { useMeQuery } from '../../auth/api/auth.queries';
 
 const UserInformation = () => {
   const { data: me } = useMeQuery();

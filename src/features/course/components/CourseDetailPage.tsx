@@ -12,7 +12,7 @@ import CurriculumList from './CurriculumList';
 import ReviewsList from './ReviewsList';
 import { useCreateEnrollmentMutation } from '../api/useCourseMutation';
 import { useNotification } from '@/src/shared/providers/NotificationProvider';
-import { useMeQuery } from '../../auth/api/useMeQuery';
+import { useMeQuery } from '../../auth/api/auth.queries';
 
 const CourseDetailPage = ({ courseId }: { courseId: string }) => {
   const { data: me } = useMeQuery();

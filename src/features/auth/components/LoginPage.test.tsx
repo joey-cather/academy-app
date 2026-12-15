@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { users } from '@/src/mocks/data/users';
 import { server } from '@/src/mocks/server';
+import { authKeys } from '@/src/features/auth/api/auth.keys';
 import { queryClient } from '@/src/shared/api/queryClient';
 import { useAuthStore } from '@/src/shared/hooks/useAuthStore';
 import { renderWithProviders } from '@/src/test/renderWithProviders';
@@ -74,7 +75,7 @@ describe('로그인', () => {
   );
 
   it('성공하면 토큰을 저장하고 사용자 캐시를 무효화한 뒤 홈으로 이동한다', async () => {
-    queryClient.setQueryData(['me'], null);
+    queryClient.setQueryData(authKeys.me, null);
     const { submit } = renderLogin();
 
     submit(user.email, user.password);
@@ -85,7 +86,7 @@ describe('로그인', () => {
     expect(useAuthStore.getState().accessToken).toBe(
       `valid-access-token-${user.id}`
     );
-    expect(queryClient.getQueryState(['me'])?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(authKeys.me)?.isInvalidated).toBe(true);
   });
 
   it('비밀번호가 틀리면 안내를 표시하고 같은 화면에서 다시 로그인할 수 있다', async () => {
