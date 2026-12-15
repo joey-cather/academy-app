@@ -9,7 +9,7 @@ export const instructorHandlers = [
     '/api/instructors/major',
     () => {
       const shuffled = [...instructors].sort(() => Math.random() - 0.5); // 배열 섞기
-      const majorInstructors = shuffled.slice(0, 4); // 앞에서 3개 가져오기
+      const majorInstructors = shuffled.slice(0, 4);
       return HttpResponse.json({ data: majorInstructors }, { status: 200 });
     }
   ),

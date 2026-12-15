@@ -3,7 +3,7 @@
 import Head from 'next/head';
 import Link from 'next/link';
 import { useMajorCoursesQuery } from '../features/course/api/course.queries';
-import { useRecentInstructorsQuery } from '../features/instructor/api/useInstructorsQuery';
+import { useMajorInstructorsQuery } from '../features/instructor/api/instructor.queries';
 import Image from 'next/image';
 
 export default function Home() {
@@ -17,7 +17,7 @@ export default function Home() {
     data: instructorsData,
     isLoading: isInstructorsLoading,
     isError: isInstructorsError,
-  } = useRecentInstructorsQuery();
+  } = useMajorInstructorsQuery();
 
   const isLoading = isCoursesLoading || isInstructorsLoading;
   const isError = isCoursesError || isInstructorsError;

@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useInstructorsQuery } from '../api/useInstructorsQuery';
+import { useInstructorsQuery } from '../api/instructor.queries';
 import { useEffect } from 'react';
 
 export default function InstructorsPage() {

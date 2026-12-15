@@ -4,7 +4,7 @@ import {
   ContactFormSchema,
   type ContactFormValues,
 } from '../schemas/contact.schema';
-import { useContactMutation } from '../api/useContactMutation';
+import { useCreateInquiryMutation } from '../api/inquiry.mutations';
 import { useRouter } from 'next/navigation';
 import { useNotification } from '@/src/shared/providers/NotificationProvider';
 
@@ -15,7 +15,7 @@ const useContactForm = () => {
     mode: 'onSubmit',
   });
 
-  const { mutateAsync } = useContactMutation();
+  const { mutateAsync } = useCreateInquiryMutation();
 
   const router = useRouter();
 
