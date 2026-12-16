@@ -3,7 +3,10 @@ import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 import { users } from '@/src/mocks/data/users';
 import { server } from '@/src/mocks/server';
-import { useAuthStore } from '@/src/shared/hooks/useAuthStore';
+import {
+  restoreAuthSession,
+  useAuthStore,
+} from '@/src/shared/hooks/useAuthStore';
 import { TestProviders } from '@/src/test/renderWithProviders';
 import { useLoginMutation, useLogoutMutation } from './auth.mutations';
 import { useMeQuery } from './auth.queries';
@@ -29,13 +32,40 @@ describe('인증 상태와 사용자 정보 갱신', () => {
     await act(async () => {
       await result.current.login({ email, password });
     });
+    expect(sessionStorage.getItem('academy-access-token')).toBe(
+      `valid-access-token-${id}`
+    );
     await waitFor(() => expect(result.current.me?.id).toBe(id));
 
     await act(async () => {
       await result.current.logout();
     });
     expect(useAuthStore.getState().accessToken).toBeNull();
+    expect(sessionStorage.getItem('academy-access-token')).toBeNull();
     await waitFor(() => expect(result.current.me).toBeNull());
+  });
+
+  it('새로고침 후 저장된 토큰으로 사용자 정보를 복원한다', async () => {
+    useAuthStore.getState().setAccessToken(`valid-access-token-${id}`);
+    useAuthStore.setState({ accessToken: null });
+
+    restoreAuthSession();
+
+    expect(useAuthStore.getState().accessToken).toBe(
+      `valid-access-token-${id}`
+    );
+    const { result } = renderSession();
+    await waitFor(() => expect(result.current.me?.id).toBe(id));
+  });
+
+  it('복원한 토큰이 유효하지 않으면 저장된 로그인 상태를 지운다', async () => {
+    sessionStorage.setItem('academy-access-token', 'expired-token');
+    restoreAuthSession();
+
+    const { result } = renderSession();
+    await waitFor(() => expect(result.current.me).toBeNull());
+    expect(useAuthStore.getState().accessToken).toBeNull();
+    expect(sessionStorage.getItem('academy-access-token')).toBeNull();
   });
 
   it('로그인 전 사용자 조회가 늦어져도 새 토큰으로 사용자 정보를 조회한다', async () => {

@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { restoreAuthSession } from '../hooks/useAuthStore';
 
 export const MSWProvider = ({ children }: { children: React.ReactNode }) => {
   const [ready, setReady] = useState(false);
@@ -11,8 +12,12 @@ export const MSWProvider = ({ children }: { children: React.ReactNode }) => {
     ) {
       import('../../mocks/browser')
         .then(({ worker }) => worker.start())
-        .finally(() => setReady(true));
+        .finally(() => {
+          restoreAuthSession();
+          setReady(true);
+        });
     } else {
+      restoreAuthSession();
       setReady(true);
     }
   }, []);

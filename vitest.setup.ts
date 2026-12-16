@@ -44,6 +44,7 @@ afterEach(() => {
   useAuthStore.setState(useAuthStore.getInitialState(), true);
   useSearchStore.setState(useSearchStore.getInitialState(), true);
   window.localStorage.clear();
+  window.sessionStorage.clear();
   delete document.documentElement.dataset.theme;
 });
 
