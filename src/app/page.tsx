@@ -1,9 +1,7 @@
 import type { Metadata } from 'next';
 import HomeHighlights from '../features/home/components/HomeHighlights';
 import { publicMetadata } from '../shared/lib/publicMetadata';
-
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ?? 'https://academy-app-deploy.vercel.app';
+import { serializeJsonLd, siteUrl } from '../shared/lib/seo';
 
 export const metadata: Metadata = {
   ...publicMetadata({
@@ -20,7 +18,7 @@ export default function Home() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: serializeJsonLd({
             '@context': 'https://schema.org',
             '@type': 'WebSite',
             name: '학원 관리 시스템',

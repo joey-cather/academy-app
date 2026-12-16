@@ -2,9 +2,8 @@ import CourseDetailPage from '@/src/features/course/components/CourseDetailPage'
 import { Metadata } from 'next';
 import { Course } from '@/src/features/course/types/type';
 import { courses } from '@/src/mocks/data/courses';
+import { serializeJsonLd, siteUrl } from '@/src/shared/lib/seo';
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ?? 'https://academy-app-deploy.vercel.app';
 const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL;
 
 const getCourseForSeo = async (id: string): Promise<Course | null> => {
@@ -85,8 +84,8 @@ export async function generateMetadata({
         ? [
             {
               url: course.thumbnail,
-              width: 1200,
-              height: 630,
+              width: 200,
+              height: 120,
               alt: course.title,
             },
           ]
@@ -134,7 +133,7 @@ export default async function CourseDetail({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(courseJsonLd),
+            __html: serializeJsonLd(courseJsonLd),
           }}
         />
       ) : null}
