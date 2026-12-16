@@ -41,6 +41,7 @@ it('로그인이 확인되면 비공개 페이지를 표시한다', async () => 
 });
 
 it('사용자 조회 오류를 비로그인 상태와 구분한다', async () => {
+  useAuthStore.getState().setAccessToken('valid-access-token-1');
   server.use(
     http.get('/api/me', () => new HttpResponse(null, { status: 503 }))
   );

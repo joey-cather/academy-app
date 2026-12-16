@@ -179,7 +179,8 @@ describe('인증 상태와 사용자 정보 갱신', () => {
     expect(sessionStorage.getItem('academy-access-token')).toBeNull();
   });
 
-  it('로그인 전 사용자 조회가 늦어져도 새 토큰으로 사용자 정보를 조회한다', async () => {
+  it('이전 토큰의 사용자 조회가 늦어져도 새 토큰으로 사용자 정보를 조회한다', async () => {
+    useAuthStore.getState().setAccessToken('expired-token');
     const pending = Promise.withResolvers<void>();
     const initialRequest = vi.fn(async () => {
       await pending.promise;

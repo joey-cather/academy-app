@@ -3,7 +3,10 @@ import { useAuthStore } from '../hooks/useAuthStore';
 import { prepareBrowserApi } from './prepareBrowserApi';
 
 export const axiosInstance = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL + '/api',
+  baseURL:
+    process.env.NEXT_PUBLIC_ENABLE_MSW === 'true'
+      ? '/api'
+      : `${process.env.NEXT_PUBLIC_API_URL}/api`,
   headers: {
     'Content-Type': 'application/json',
   },

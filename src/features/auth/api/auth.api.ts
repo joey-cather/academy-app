@@ -1,4 +1,6 @@
 import { ApiError, apiGet, apiPost } from '@/src/shared/lib/apiClient';
+import { prepareBrowserApi } from '@/src/shared/lib/prepareBrowserApi';
+import { useAuthStore } from '@/src/shared/hooks/useAuthStore';
 import type {
   LoginRequest,
   LoginResponse,
@@ -9,6 +11,9 @@ import type {
 } from '../types/type';
 
 export const getMe = async (): Promise<User | null> => {
+  await prepareBrowserApi();
+  if (!useAuthStore.getState().accessToken) return null;
+
   try {
     const response = await apiGet<User>('/me');
     return response.data;

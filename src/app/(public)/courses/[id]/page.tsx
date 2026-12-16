@@ -1,24 +1,36 @@
 import CourseDetailPage from '@/src/features/course/components/CourseDetailPage';
 import { Metadata } from 'next';
 import { Course } from '@/src/features/course/types/type';
+import { courses } from '@/src/mocks/data/courses';
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ?? 'https://academy-app-deploy.vercel.app';
 const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL;
 
 const getCourseForSeo = async (id: string): Promise<Course | null> => {
-  if (!apiBaseUrl) return null;
-
-  const response = await fetch(`${apiBaseUrl}/api/courses/${id}`, {
-    next: { revalidate: 300 },
-  });
-
-  if (!response.ok) {
-    return null;
+  if (process.env.NEXT_PUBLIC_ENABLE_MSW === 'true') {
+    return courses.find((course) => String(course.id) === id) ?? null;
   }
 
-  const payload = (await response.json()) as { data: Course };
-  return payload.data;
+  if (!apiBaseUrl) return null;
+
+  try {
+    const response = await fetch(`${apiBaseUrl}/api/courses/${id}`, {
+      next: { revalidate: 300 },
+    });
+
+    if (
+      !response.ok ||
+      !response.headers.get('content-type')?.includes('application/json')
+    ) {
+      return null;
+    }
+
+    const payload = (await response.json()) as { data: Course };
+    return payload.data ?? null;
+  } catch {
+    return null;
+  }
 };
 
 export async function generateMetadata({

@@ -145,6 +145,7 @@ describe('문의 등록', () => {
   });
 
   it('사용자 조회에 실패하면 오류를 표시하고 문의 폼을 열지 않는다', async () => {
+    useAuthStore.getState().setAccessToken('valid-access-token-1');
     server.use(
       http.get('/api/me', () =>
         HttpResponse.json({ message: '사용자 조회 실패' }, { status: 500 })
