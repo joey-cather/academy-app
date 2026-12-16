@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios, { AxiosHeaders } from 'axios';
 import { useAuthStore } from '../hooks/useAuthStore';
 
 export const axiosInstance = axios.create({
@@ -17,4 +17,22 @@ axiosInstance.interceptors.request.use((config) => {
   }
 
   return config;
+});
+
+axiosInstance.interceptors.response.use(undefined, (error: unknown) => {
+  if (axios.isAxiosError(error) && error.response?.status === 401) {
+    const request = error.config;
+    const token = useAuthStore.getState().accessToken;
+    const isAuthForm =
+      request?.url === '/login' || request?.url === '/register';
+    const requestToken = AxiosHeaders.from(request?.headers).get(
+      'Authorization'
+    );
+
+    if (!isAuthForm && token && requestToken === `Bearer ${token}`) {
+      useAuthStore.getState().setAccessToken(null);
+    }
+  }
+
+  return Promise.reject(error);
 });
