@@ -3,31 +3,9 @@
 import { ProgressSummary } from './ProgressSummary';
 import { ActiveCourses } from './ActiveCourses';
 import { RecentActivity } from './RecentActivity';
-import { useSession } from '../../auth/hooks/useSession';
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { useNotification } from '@/src/shared/providers/NotificationProvider';
 import DashboardLayout from './DashboardLayout';
 
 const DashboardPage = () => {
-  const { status } = useSession();
-
-  const router = useRouter();
-
-  const { notify } = useNotification();
-
-  useEffect(() => {
-    if (status === 'anonymous') {
-      notify({
-        type: 'alert',
-        message: '먼저 로그인해 주세요.',
-        onConfirm: () => {
-          router.push('/login');
-        },
-      });
-    }
-  }, [status, notify, router]);
-
   return (
     <DashboardLayout>
       <div className="w-5xl mx-auto px-4 py-6">

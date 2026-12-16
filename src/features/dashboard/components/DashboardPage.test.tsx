@@ -1,11 +1,8 @@
-import { fireEvent, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 import { useAuthStore } from '@/src/shared/hooks/useAuthStore';
 import { renderWithProviders } from '@/src/test/renderWithProviders';
 import DashboardPage from './DashboardPage';
-
-const router = vi.hoisted(() => ({ push: vi.fn() }));
-vi.mock('next/navigation', () => ({ useRouter: () => router }));
 
 function renderDashboard(userId: number) {
   useAuthStore.getState().setAccessToken(`valid-access-token-${userId}`);
@@ -19,18 +16,6 @@ function expectMetric(label: string, value: string) {
 }
 
 describe('대시보드', () => {
-  it('비로그인 사용자는 안내를 확인한 뒤 로그인 화면으로 이동한다', async () => {
-    renderWithProviders(<DashboardPage />);
-
-    expect(await screen.findByText('로그인이 필요합니다.')).toBeVisible();
-    expect(screen.getByText('먼저 로그인해 주세요.')).toBeVisible();
-    expect(screen.queryByText('진도 요약')).not.toBeInTheDocument();
-    expect(router.push).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByRole('button', { name: '확인' }));
-    expect(router.push).toHaveBeenCalledExactlyOnceWith('/login');
-  });
-
   it('완료 강좌까지 평균에 포함하고 진행 중인 강좌만 따로 표시한다', async () => {
     // 5번 사용자는 JavaScript 기초를 완료했고 기초 과학 원리는 40% 진행했다.
     renderDashboard(5);

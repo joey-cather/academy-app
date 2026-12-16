@@ -1,32 +1,10 @@
 'use client';
 
-import { useSession } from '../../auth/hooks/useSession';
-import { useNotification } from '@/src/shared/providers/NotificationProvider';
-import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
 import DashboardLayout from './DashboardLayout';
 import UserInformation from './UserInformation';
 import EnrollmentHistory from './EnrollmentHistory';
 
 const DashboardProfilePage = () => {
-  const { status } = useSession();
-
-  const router = useRouter();
-
-  const { notify } = useNotification();
-
-  useEffect(() => {
-    if (status === 'anonymous') {
-      notify({
-        type: 'alert',
-        message: '먼저 로그인해 주세요.',
-        onConfirm: () => {
-          router.push('/login');
-        },
-      });
-    }
-  }, [status, notify, router]);
-
   return (
     <DashboardLayout>
       <div className="w-5xl mx-auto px-4 py-6">
