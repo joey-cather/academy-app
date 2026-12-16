@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import Header from './Header';
 
@@ -6,6 +6,9 @@ const mockPush = vi.fn();
 const mockReplace = vi.fn();
 const mockNotify = vi.fn();
 const mockLogout = vi.fn();
+const session = vi.hoisted(() => ({
+  status: 'anonymous' as 'loading' | 'error' | 'anonymous' | 'authenticated',
+}));
 
 // Header가 기대하는 Next.js 컴포넌트/훅 의존성을 테스트용으로 고정한다.
 vi.mock('next/link', () => ({
@@ -27,8 +30,8 @@ vi.mock('next/navigation', () => ({
   }),
 }));
 
-vi.mock('../hooks/useAuthStore', () => ({
-  useAuthStore: () => ({ accessToken: null }),
+vi.mock('@/src/features/auth/hooks/useSession', () => ({
+  useSession: () => ({ status: session.status, user: null }),
 }));
 
 vi.mock('@/src/features/auth/api/auth.mutations', () => ({
@@ -73,6 +76,7 @@ describe('Header dark mode toggle', () => {
     mockReplace.mockReset();
     mockNotify.mockReset();
     mockLogout.mockReset();
+    session.status = 'anonymous';
 
     vi.mocked(window.matchMedia).mockImplementation(
       createMatchMediaImplementation(false)
@@ -128,5 +132,57 @@ describe('Header dark mode toggle', () => {
 
     expect(document.documentElement.dataset.theme).toBe('dark');
     expect(getThemeToggle('dark')).toHaveAttribute('aria-pressed', 'true');
+  });
+});
+
+describe('Header 인증 상태', () => {
+  beforeEach(() => {
+    session.status = 'anonymous';
+    mockPush.mockReset();
+    mockReplace.mockReset();
+    mockNotify.mockReset();
+    mockLogout.mockReset();
+  });
+
+  it('로그인 확인 중에는 로그인과 로그아웃을 표시하지 않는다', () => {
+    session.status = 'loading';
+    renderHeader();
+
+    expect(screen.getByRole('status')).toHaveTextContent('로그인 확인 중...');
+    expect(screen.queryByRole('link', { name: '로그인' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '로그아웃' })).toBeNull();
+  });
+
+  it('비로그인 사용자는 안내를 확인한 뒤 로그인 화면으로 이동한다', () => {
+    renderHeader();
+    fireEvent.click(screen.getByRole('button', { name: '대시보드' }));
+
+    expect(mockNotify).toHaveBeenCalledWith(
+      expect.objectContaining({ message: '먼저 로그인해 주세요.' })
+    );
+    expect(mockPush).not.toHaveBeenCalled();
+    mockNotify.mock.calls[0][0].onConfirm();
+    expect(mockPush).toHaveBeenCalledWith('/login');
+  });
+
+  it('인증된 사용자는 대시보드와 로그아웃을 사용할 수 있다', async () => {
+    session.status = 'authenticated';
+    mockLogout.mockResolvedValue({ success: true });
+    renderHeader();
+
+    fireEvent.click(screen.getByRole('button', { name: '대시보드' }));
+    expect(mockPush).toHaveBeenCalledWith('/dashboard');
+    fireEvent.click(screen.getByRole('button', { name: '로그아웃' }));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/'));
+  });
+
+  it('사용자 조회 오류를 로그인 상태로 표시하지 않는다', () => {
+    session.status = 'error';
+    renderHeader();
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '로그인 상태 확인 실패'
+    );
+    expect(screen.queryByRole('button', { name: '로그아웃' })).toBeNull();
   });
 });

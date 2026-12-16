@@ -1,13 +1,13 @@
 'use client';
 import Link from 'next/link';
-import { useAuthStore } from '../hooks/useAuthStore';
+import { useSession } from '@/src/features/auth/hooks/useSession';
 import { useLogoutMutation } from '@/src/features/auth/api/auth.mutations';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { useNotification } from '../providers/NotificationProvider';
 
 const Header = () => {
-  const { accessToken } = useAuthStore();
+  const { status } = useSession();
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     if (typeof window === 'undefined') return 'light';
 
@@ -36,7 +36,7 @@ const Header = () => {
   }, [theme]);
 
   const handleClickDashboard = useCallback(() => {
-    if (!accessToken) {
+    if (status === 'anonymous') {
       notify({
         type: 'alert',
         message: '먼저 로그인해 주세요.',
@@ -47,7 +47,7 @@ const Header = () => {
     } else {
       router.push('/dashboard');
     }
-  }, [accessToken, notify, router]);
+  }, [status, notify, router]);
 
   const handleClickLogout = useCallback(async () => {
     try {
@@ -150,20 +150,29 @@ const Header = () => {
               {theme === 'dark' ? 'Light mode' : 'Dark mode'}
             </span>
           </button>
-          {accessToken ? (
+          {status === 'authenticated' ? (
             <button
               onClick={handleClickLogout}
               className="rounded-full border border-zinc-300 px-4 py-1.5 text-sm font-medium text-zinc-800 shadow-sm hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-800"
             >
               로그아웃
             </button>
-          ) : (
+          ) : status === 'anonymous' ? (
             <Link
               href="/login"
               className="rounded-full border border-zinc-300 px-4 py-1.5 text-sm font-medium text-zinc-800 shadow-sm hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-800"
             >
               로그인
             </Link>
+          ) : (
+            <span
+              role="status"
+              className="text-sm text-zinc-600 dark:text-zinc-300"
+            >
+              {status === 'loading'
+                ? '로그인 확인 중...'
+                : '로그인 상태 확인 실패'}
+            </span>
           )}
         </div>
       </div>
