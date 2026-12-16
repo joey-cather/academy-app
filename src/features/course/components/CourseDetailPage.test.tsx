@@ -93,13 +93,26 @@ describe('강의 상세', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('존재하지 않는 강의는 조회 오류를 표시한다', async () => {
+  it('존재하지 않는 강의는 목록으로 돌아갈 수 있게 안내한다', async () => {
     renderDetail(99999);
+
+    expect(await screen.findByText('강좌를 찾을 수 없습니다.')).toBeVisible();
+    expect(
+      screen.getByRole('link', { name: '강좌 목록으로 돌아가기' })
+    ).toHaveAttribute('href', '/courses');
+    expect(screen.queryByText('로딩 중...')).not.toBeInTheDocument();
+  });
+
+  it('일시적인 강좌 조회 실패는 없는 강좌와 구분한다', async () => {
+    server.use(
+      http.get('/api/courses/1', () => new HttpResponse(null, { status: 503 }))
+    );
+    renderDetail(1);
 
     expect(
       await screen.findByText('강좌 정보를 불러올 수 없습니다.')
     ).toBeVisible();
-    expect(screen.queryByText('로딩 중...')).not.toBeInTheDocument();
+    expect(screen.queryByText('강좌를 찾을 수 없습니다.')).toBeNull();
   });
 });
 

@@ -17,15 +17,6 @@ export default function HomeHighlights() {
     isError: isInstructorsError,
   } = useMajorInstructorsQuery();
 
-  if (isCoursesLoading || isInstructorsLoading)
-    return <p className="text-center mt-8">로딩 중...</p>;
-  if (isCoursesError || isInstructorsError)
-    return (
-      <p className="text-center mt-8 text-red-600">
-        강좌 정보를 불러올 수 없습니다.
-      </p>
-    );
-
   const majorCourses = coursesData ?? [];
   const majorInstructors = instructorsData ?? [];
 
@@ -47,22 +38,34 @@ export default function HomeHighlights() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {majorCourses.map((course) => (
-            <div
-              key={course.id}
-              className="p-6 bg-white dark:bg-zinc-900 rounded-xl shadow text-center hover:shadow-lg transition"
-            >
-              <h3 className="font-semibold text-zinc-900 dark:text-zinc-100 mb-2">
-                {course.title}
-              </h3>
-              <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-2">
-                강사: {course.instructor.name}
-              </p>
-              <p className="text-xs text-zinc-500">
-                {new Date(course.createdAt).toLocaleDateString()}
-              </p>
-            </div>
-          ))}
+          {isCoursesLoading ? (
+            <p className="text-center mt-8">로딩 중...</p>
+          ) : isCoursesError ? (
+            <p className="text-center mt-8 text-red-600">
+              주요 강좌를 불러올 수 없습니다.
+            </p>
+          ) : majorCourses.length === 0 ? (
+            <p className="text-center mt-8 text-zinc-500">
+              등록된 강좌가 없습니다.
+            </p>
+          ) : (
+            majorCourses.map((course) => (
+              <div
+                key={course.id}
+                className="p-6 bg-white dark:bg-zinc-900 rounded-xl shadow text-center hover:shadow-lg transition"
+              >
+                <h3 className="font-semibold text-zinc-900 dark:text-zinc-100 mb-2">
+                  {course.title}
+                </h3>
+                <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-2">
+                  강사: {course.instructor.name}
+                </p>
+                <p className="text-xs text-zinc-500">
+                  {new Date(course.createdAt).toLocaleDateString()}
+                </p>
+              </div>
+            ))
+          )}
         </div>
       </div>
 
@@ -82,29 +85,41 @@ export default function HomeHighlights() {
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-          {majorInstructors.map((instructor) => (
-            <div
-              key={instructor.id}
-              className="p-6 bg-white dark:bg-zinc-900 rounded-xl shadow text-center hover:shadow-lg transition"
-            >
-              {instructor.profileImage && (
-                <div className="relative w-16 h-16 mx-auto rounded-full mb-3 overflow-hidden">
-                  <Image
-                    src={instructor.profileImage}
-                    alt={instructor.name}
-                    fill
-                    sizes="64px"
-                    className=""
-                    unoptimized={true} // SVG 안전하게 렌더링
-                  />
-                </div>
-              )}
-              <h3 className="font-medium text-zinc-900 dark:text-zinc-100">
-                {instructor.name}
-              </h3>
-              <p className="text-xs text-zinc-500">{instructor.bio}</p>
-            </div>
-          ))}
+          {isInstructorsLoading ? (
+            <p className="text-center mt-8">로딩 중...</p>
+          ) : isInstructorsError ? (
+            <p className="text-center mt-8 text-red-600">
+              강사진을 불러올 수 없습니다.
+            </p>
+          ) : majorInstructors.length === 0 ? (
+            <p className="text-center mt-8 text-zinc-500">
+              등록된 강사가 없습니다.
+            </p>
+          ) : (
+            majorInstructors.map((instructor) => (
+              <div
+                key={instructor.id}
+                className="p-6 bg-white dark:bg-zinc-900 rounded-xl shadow text-center hover:shadow-lg transition"
+              >
+                {instructor.profileImage && (
+                  <div className="relative w-16 h-16 mx-auto rounded-full mb-3 overflow-hidden">
+                    <Image
+                      src={instructor.profileImage}
+                      alt={instructor.name}
+                      fill
+                      sizes="64px"
+                      className=""
+                      unoptimized={true} // SVG 안전하게 렌더링
+                    />
+                  </div>
+                )}
+                <h3 className="font-medium text-zinc-900 dark:text-zinc-100">
+                  {instructor.name}
+                </h3>
+                <p className="text-xs text-zinc-500">{instructor.bio}</p>
+              </div>
+            ))
+          )}
         </div>
       </div>
     </>

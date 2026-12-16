@@ -1,10 +1,12 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import Home from '@/src/app/page';
 import InstructorsRoute from '@/src/app/(public)/instructors/page';
 import { instructorKeys } from '@/src/features/instructor/api/instructor.keys';
 import InstructorsPage from '@/src/features/instructor/components/InstructorsPage';
+import { courseKeys } from '@/src/features/course/api/course.keys';
+import type { CourseWithInstructor } from '@/src/features/course/types/type';
 import type { Instructor } from '@/src/features/instructor/types/type';
 import { instructors } from '@/src/mocks/data/instructors';
 import { server } from '@/src/mocks/server';
@@ -24,8 +26,10 @@ it('홈의 주요 강사와 전체 강사 목록을 별도로 조회하고 캐�
   expect(
     screen.getByRole('heading', { name: '학원 운영을 더 쉽고 간편하게' })
   ).toBeVisible();
-  expect(screen.getByText('로딩 중...')).toBeVisible();
-  await screen.findByRole('heading', { name: '강사진' });
+  expect(screen.getAllByText('로딩 중...')).toHaveLength(2);
+  await waitFor(() =>
+    expect(queryClient.getQueryData(instructorKeys.major)).toHaveLength(4)
+  );
 
   const major = queryClient.getQueryData<Instructor[]>(instructorKeys.major);
   expect(major).toHaveLength(4);
@@ -47,6 +51,42 @@ it('홈의 주요 강사와 전체 강사 목록을 별도로 조회하고 캐�
   expect(
     queryClient.getQueriesData({ queryKey: instructorKeys.all })
   ).toHaveLength(2);
+});
+
+it('홈에서 강사 조회가 실패해도 주요 강좌는 표시한다', async () => {
+  server.use(
+    http.get('/api/instructors/major', () =>
+      HttpResponse.json({ message: '조회 실패' }, { status: 503 })
+    )
+  );
+  renderWithProviders(<Home />);
+
+  expect(await screen.findByText('강사진을 불러올 수 없습니다.')).toBeVisible();
+  await waitFor(() =>
+    expect(queryClient.getQueryData(courseKeys.major)).toHaveLength(3)
+  );
+  const majorCourses = queryClient.getQueryData<CourseWithInstructor[]>(
+    courseKeys.major
+  );
+  for (const course of majorCourses ?? []) {
+    expect(screen.getByRole('heading', { name: course.title })).toBeVisible();
+  }
+});
+
+it('홈의 주요 목록과 강사 목록이 비면 각각 안내한다', async () => {
+  server.use(
+    http.get('/api/courses/major', () => HttpResponse.json({ data: [] })),
+    http.get('/api/instructors/major', () => HttpResponse.json({ data: [] })),
+    http.get('/api/instructors', () => HttpResponse.json({ data: [] }))
+  );
+  const { rerender } = renderWithProviders(<Home />);
+
+  expect(await screen.findByText('등록된 강좌가 없습니다.')).toBeVisible();
+  expect(screen.getByText('등록된 강사가 없습니다.')).toBeVisible();
+
+  rerender(<InstructorsRoute />);
+  expect(screen.getByRole('heading', { name: '강사 목록' })).toBeVisible();
+  expect(await screen.findByText('등록된 강사가 없습니다.')).toBeVisible();
 });
 
 it('강사 목록에서 이름, 소개, 전문 분야를 표시한다', async () => {

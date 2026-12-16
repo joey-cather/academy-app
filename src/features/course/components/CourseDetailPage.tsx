@@ -13,6 +13,7 @@ import ReviewsList from './ReviewsList';
 import { useCreateEnrollmentMutation } from '../api/course.mutations';
 import { useNotification } from '@/src/shared/providers/NotificationProvider';
 import { useMeQuery } from '../../auth/api/auth.queries';
+import { ApiError } from '@/src/shared/lib/apiClient';
 
 const CourseDetailPage = ({ courseId }: { courseId: string }) => {
   const { data: me } = useMeQuery();
@@ -21,6 +22,7 @@ const CourseDetailPage = ({ courseId }: { courseId: string }) => {
     data: courseDetail,
     isLoading: isCourseLoading,
     isError: isCourseError,
+    error: courseError,
   } = useCourseQuery(courseId);
 
   const {
@@ -75,6 +77,18 @@ const CourseDetailPage = ({ courseId }: { courseId: string }) => {
 
   const isLoading = isCourseLoading || isCurriculumLoading || isReviewsLoading;
   const isError = isCourseError || isCurriculumError || isReviewsError;
+
+  if (courseError instanceof ApiError && courseError.statusCode === 404)
+    return (
+      <div className="mt-8 text-center">
+        <p className="text-zinc-700 dark:text-zinc-300">
+          강좌를 찾을 수 없습니다.
+        </p>
+        <Link href="/courses" className="mt-4 inline-block underline">
+          강좌 목록으로 돌아가기
+        </Link>
+      </div>
+    );
 
   if (isLoading) return <p className="text-center mt-8">로딩 중...</p>;
   if (isError)
