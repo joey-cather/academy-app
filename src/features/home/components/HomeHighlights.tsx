@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useMajorCoursesQuery } from '../../course/api/course.queries';
 import { useMajorInstructorsQuery } from '../../instructor/api/instructor.queries';
+import StatusMessage from '@/src/shared/components/StatusMessage';
 
 export default function HomeHighlights() {
   const {
@@ -39,15 +40,17 @@ export default function HomeHighlights() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {isCoursesLoading ? (
-            <p className="text-center mt-8">로딩 중...</p>
+            <StatusMessage kind="loading" className="col-span-full">
+              로딩 중...
+            </StatusMessage>
           ) : isCoursesError ? (
-            <p className="text-center mt-8 text-red-600">
+            <StatusMessage kind="error" className="col-span-full">
               주요 강좌를 불러올 수 없습니다.
-            </p>
+            </StatusMessage>
           ) : majorCourses.length === 0 ? (
-            <p className="text-center mt-8 text-zinc-500">
+            <StatusMessage kind="empty" className="col-span-full">
               등록된 강좌가 없습니다.
-            </p>
+            </StatusMessage>
           ) : (
             majorCourses.map((course) => (
               <div
@@ -86,15 +89,17 @@ export default function HomeHighlights() {
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
           {isInstructorsLoading ? (
-            <p className="text-center mt-8">로딩 중...</p>
+            <StatusMessage kind="loading" className="col-span-full">
+              로딩 중...
+            </StatusMessage>
           ) : isInstructorsError ? (
-            <p className="text-center mt-8 text-red-600">
+            <StatusMessage kind="error" className="col-span-full">
               강사진을 불러올 수 없습니다.
-            </p>
+            </StatusMessage>
           ) : majorInstructors.length === 0 ? (
-            <p className="text-center mt-8 text-zinc-500">
+            <StatusMessage kind="empty" className="col-span-full">
               등록된 강사가 없습니다.
-            </p>
+            </StatusMessage>
           ) : (
             majorInstructors.map((instructor) => (
               <div

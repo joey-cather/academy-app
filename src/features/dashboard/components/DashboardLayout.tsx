@@ -3,6 +3,7 @@
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { useSession } from '../../auth/hooks/useSession';
 import Link from 'next/link';
+import StatusMessage from '@/src/shared/components/StatusMessage';
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -33,9 +34,9 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   }, []);
 
   if (status === 'loading')
-    return <p className="text-center mt-8">로딩 중...</p>;
+    return <StatusMessage kind="loading">로딩 중...</StatusMessage>;
   if (status === 'error')
-    return <p className="text-center mt-8 text-red-600">오류 발생</p>;
+    return <StatusMessage kind="error">오류 발생</StatusMessage>;
 
   if (!me) return <div>로그인이 필요합니다.</div>;
 

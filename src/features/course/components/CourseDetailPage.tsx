@@ -14,6 +14,7 @@ import { useCreateEnrollmentMutation } from '../api/course.mutations';
 import { useNotification } from '@/src/shared/providers/NotificationProvider';
 import { useMeQuery } from '../../auth/api/auth.queries';
 import { ApiError } from '@/src/shared/lib/apiClient';
+import StatusMessage from '@/src/shared/components/StatusMessage';
 
 const CourseDetailPage = ({ courseId }: { courseId: string }) => {
   const { data: me } = useMeQuery();
@@ -90,19 +91,20 @@ const CourseDetailPage = ({ courseId }: { courseId: string }) => {
       </div>
     );
 
-  if (isLoading) return <p className="text-center mt-8">로딩 중...</p>;
+  if (isLoading)
+    return <StatusMessage kind="loading">로딩 중...</StatusMessage>;
   if (isError)
     return (
-      <p className="text-center mt-8 text-red-600">
+      <StatusMessage kind="error">
         강좌 정보를 불러올 수 없습니다.
-      </p>
+      </StatusMessage>
     );
 
   if (!courseDetail) {
     return (
-      <p className="mt-8 text-center text-zinc-600 dark:text-zinc-400">
+      <StatusMessage kind="empty">
         데이터가 없습니다. 다시 시도해 주세요.
-      </p>
+      </StatusMessage>
     );
   }
 

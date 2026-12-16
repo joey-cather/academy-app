@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { TextField } from '@/src/shared/components/FormField';
+import PrimaryButton from '@/src/shared/components/PrimaryButton';
 import useLoginForm from '../hooks/useLoginForm';
 
 const LoginPage = () => {
@@ -34,13 +35,13 @@ const LoginPage = () => {
           {...register('password')}
         />
 
-        <button
+        <PrimaryButton
           type="submit"
           disabled={isSubmitting}
-          className="mt-2 w-full rounded-md bg-zinc-900 px-3 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-60 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
+          className="mt-2 w-full"
         >
           로그인
-        </button>
+        </PrimaryButton>
 
         <div className="text-center text-sm text-zinc-600 dark:text-zinc-300">
           <Link

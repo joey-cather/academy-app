@@ -114,6 +114,9 @@ describe('강의 목록과 검색', () => {
 
     fireEvent.change(input, { target: { value: '영어' } });
     expect(await screen.findByText('검색 결과가 없습니다.')).toBeVisible();
+    expect(screen.getByRole('status')).toHaveTextContent(
+      '검색 결과가 없습니다.'
+    );
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
 
     fireEvent.change(input, { target: { value: '' } });
@@ -148,6 +151,9 @@ describe('강의 목록과 검색', () => {
     renderCourses();
 
     expect(await screen.findByText('강좌를 불러올 수 없습니다.')).toBeVisible();
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      '강좌를 불러올 수 없습니다.'
+    );
     expect(screen.queryByText('검색 결과가 없습니다.')).not.toBeInTheDocument();
   });
 
@@ -193,7 +199,7 @@ describe('강의 목록과 검색', () => {
     document.documentElement.scrollTop = 500;
     fireEvent.scroll(window);
     try {
-      expect(await screen.findByText('Loading more...')).toBeVisible();
+      expect(await screen.findByText('강좌를 더 불러오는 중...')).toBeVisible();
       await act(async () => {
         fireEvent.scroll(window);
       });

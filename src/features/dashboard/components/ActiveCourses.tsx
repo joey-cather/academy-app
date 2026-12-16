@@ -4,14 +4,15 @@ import Image from 'next/image';
 import { useMeQuery } from '../../auth/api/auth.queries';
 import { useDashboardQuery } from '../api/dashboard.queries';
 import CircularProgressBar from './CircularProgressBar';
+import StatusMessage from '@/src/shared/components/StatusMessage';
 
 export const ActiveCourses = () => {
   const { data: me } = useMeQuery();
   const { data, isLoading, isError } = useDashboardQuery(me?.id);
 
-  if (isLoading) return <div>대시보드 로딩중...</div>;
-  if (isError)
-    return <p className="text-center mt-8 text-red-600">오류 발생</p>;
+  if (isLoading)
+    return <StatusMessage kind="loading">로딩 중...</StatusMessage>;
+  if (isError) return <StatusMessage kind="error">오류 발생</StatusMessage>;
 
   const activeEnrollments = data?.filter((e) => e.status === 'active') ?? [];
 

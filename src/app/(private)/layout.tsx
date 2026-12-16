@@ -4,6 +4,7 @@ import { useEffect, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from '@/src/features/auth/hooks/useSession';
 import { useNotification } from '@/src/shared/providers/NotificationProvider';
+import StatusMessage from '@/src/shared/components/StatusMessage';
 
 export default function PrivateLayout({ children }: { children: ReactNode }) {
   const { status } = useSession();
@@ -21,9 +22,9 @@ export default function PrivateLayout({ children }: { children: ReactNode }) {
   }, [status, notify, router]);
 
   if (status === 'loading')
-    return <p className="text-center mt-8">로딩 중...</p>;
+    return <StatusMessage kind="loading">로딩 중...</StatusMessage>;
   if (status === 'error')
-    return <p className="text-center mt-8 text-red-600">오류 발생</p>;
+    return <StatusMessage kind="error">오류 발생</StatusMessage>;
   if (status === 'anonymous') return <p>로그인이 필요합니다.</p>;
 
   return children;

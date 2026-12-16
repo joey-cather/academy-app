@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import CourseCard from './CourseCard';
 import { isCourseCategory } from '../types/type';
 import { useEffect } from 'react';
+import StatusMessage from '@/src/shared/components/StatusMessage';
 
 const CoursesList = () => {
   const searchParams = useSearchParams();
@@ -52,18 +53,15 @@ const CoursesList = () => {
     };
   }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  if (isLoading) return <p className="text-center mt-8">로딩 중...</p>;
+  if (isLoading)
+    return <StatusMessage kind="loading">로딩 중...</StatusMessage>;
   if (isError)
     return (
-      <p className="text-center mt-8 text-red-600">
-        강좌를 불러올 수 없습니다.
-      </p>
+      <StatusMessage kind="error">강좌를 불러올 수 없습니다.</StatusMessage>
     );
 
   if (!courses?.length)
-    return (
-      <p className="text-center mt-8 text-zinc-500">검색 결과가 없습니다.</p>
-    );
+    return <StatusMessage kind="empty">검색 결과가 없습니다.</StatusMessage>;
 
   return (
     <div>
@@ -79,7 +77,9 @@ const CoursesList = () => {
         ))}
       </div>
 
-      {isFetchingNextPage && <div>Loading more...</div>}
+      {isFetchingNextPage && (
+        <StatusMessage kind="loading">강좌를 더 불러오는 중...</StatusMessage>
+      )}
     </div>
   );
 };

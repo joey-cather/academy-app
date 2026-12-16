@@ -9,6 +9,7 @@ import Image from 'next/image';
 import { useNotification } from '@/src/shared/providers/NotificationProvider';
 import { useCancelEnrollmentMutation } from '../api/dashboard.mutations';
 import { useCallback } from 'react';
+import StatusMessage from '@/src/shared/components/StatusMessage';
 
 const DashboardCoursesList = () => {
   const { data: me } = useMeQuery();
@@ -47,9 +48,9 @@ const DashboardCoursesList = () => {
     [notify, mutateAsync]
   );
 
-  if (isLoading) return <div>대시보드 로딩중...</div>;
-  if (isError)
-    return <p className="text-center mt-8 text-red-600">오류 발생</p>;
+  if (isLoading)
+    return <StatusMessage kind="loading">로딩 중...</StatusMessage>;
+  if (isError) return <StatusMessage kind="error">오류 발생</StatusMessage>;
 
   const filtered = sortedEnrollments.filter((e) => {
     const matchStatus = statusFilter ? e.status === statusFilter : true;

@@ -5,6 +5,8 @@ import useContactForm from '../hooks/useContactForm';
 import { useMeQuery } from '@/src/features/auth/api/auth.queries';
 import { useEffect } from 'react';
 import { TextAreaField, TextField } from '@/src/shared/components/FormField';
+import PrimaryButton from '@/src/shared/components/PrimaryButton';
+import StatusMessage from '@/src/shared/components/StatusMessage';
 
 const ContactPage = () => {
   const {
@@ -23,12 +25,11 @@ const ContactPage = () => {
     }
   }, [me, setValue]);
 
-  if (isLoading) return <p className="text-center mt-8">로딩 중...</p>;
+  if (isLoading)
+    return <StatusMessage kind="loading">로딩 중...</StatusMessage>;
   if (isError)
     return (
-      <p className="text-center mt-8 text-red-600">
-        에러 발생: {error?.message}
-      </p>
+      <StatusMessage kind="error">에러 발생: {error?.message}</StatusMessage>
     );
 
   return (
@@ -68,13 +69,13 @@ const ContactPage = () => {
           {...register('message')}
         />
 
-        <button
+        <PrimaryButton
           type="submit"
           disabled={isSubmitting}
-          className="mt-2 w-full rounded-md bg-zinc-900 px-3 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-60 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
+          className="mt-2 w-full"
         >
           문의 제출
-        </button>
+        </PrimaryButton>
 
         <div className="text-center text-sm text-zinc-600 dark:text-zinc-300">
           <Link
