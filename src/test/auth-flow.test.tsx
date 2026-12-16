@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, expect, it, vi } from 'vitest';
 import PrivateLayout from '@/src/app/(private)/layout';
+import DashboardRouteLayout from '@/src/app/(private)/dashboard/layout';
 import LoginPage from '@/src/features/auth/components/LoginPage';
 import DashboardPage from '@/src/features/dashboard/components/DashboardPage';
 import { dashboardKeys } from '@/src/features/dashboard/api/dashboard.keys';
@@ -28,7 +29,9 @@ function privatePage() {
     <>
       <Header />
       <PrivateLayout>
-        <DashboardPage />
+        <DashboardRouteLayout>
+          <DashboardPage />
+        </DashboardRouteLayout>
       </PrivateLayout>
     </>
   );

@@ -7,6 +7,7 @@ import {
 } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import DashboardRouteLayout from '@/src/app/(private)/dashboard/layout';
 import { server } from '@/src/mocks/server';
 import { useAuthStore } from '@/src/shared/hooks/useAuthStore';
 import { renderWithProviders } from '@/src/test/renderWithProviders';
@@ -24,8 +25,16 @@ beforeEach(() => {
   useAuthStore.getState().setAccessToken('valid-access-token-5');
 });
 
+function renderDashboardCoursesPage() {
+  renderWithProviders(
+    <DashboardRouteLayout>
+      <DashboardCoursesPage />
+    </DashboardRouteLayout>
+  );
+}
+
 async function renderCourses() {
-  renderWithProviders(<DashboardCoursesPage />);
+  renderDashboardCoursesPage();
   await screen.findByText(activeCourse);
 }
 
@@ -81,7 +90,7 @@ describe('수강 관리', () => {
     server.use(
       http.get('/api/dashboard', () => new HttpResponse(null, { status: 503 }))
     );
-    renderWithProviders(<DashboardCoursesPage />);
+    renderDashboardCoursesPage();
 
     expect(await screen.findByText('오류 발생')).toBeVisible();
     expect(

@@ -1,12 +1,17 @@
 import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import DashboardRouteLayout from '@/src/app/(private)/dashboard/layout';
 import { useAuthStore } from '@/src/shared/hooks/useAuthStore';
 import { renderWithProviders } from '@/src/test/renderWithProviders';
 import DashboardPage from './DashboardPage';
 
 function renderDashboard(userId: number) {
   useAuthStore.getState().setAccessToken(`valid-access-token-${userId}`);
-  renderWithProviders(<DashboardPage />);
+  renderWithProviders(
+    <DashboardRouteLayout>
+      <DashboardPage />
+    </DashboardRouteLayout>
+  );
 }
 
 function expectMetric(label: string, value: string) {

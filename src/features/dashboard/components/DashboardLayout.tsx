@@ -1,3 +1,5 @@
+'use client';
+
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { useSession } from '../../auth/hooks/useSession';
 import Link from 'next/link';
