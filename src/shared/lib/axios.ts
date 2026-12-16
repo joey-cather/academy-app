@@ -1,5 +1,6 @@
 import axios, { AxiosHeaders } from 'axios';
 import { useAuthStore } from '../hooks/useAuthStore';
+import { prepareBrowserApi } from './prepareBrowserApi';
 
 export const axiosInstance = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL + '/api',
@@ -9,7 +10,8 @@ export const axiosInstance = axios.create({
   withCredentials: true,
 });
 
-axiosInstance.interceptors.request.use((config) => {
+axiosInstance.interceptors.request.use(async (config) => {
+  await prepareBrowserApi();
   const token = useAuthStore.getState().accessToken;
 
   if (token) {

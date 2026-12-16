@@ -3,7 +3,6 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import AppLayout from '../shared/layouts/AppLayout';
 import ReactQueryProvider from '../shared/providers/ReactQueryProvider';
-import { MSWProvider } from '../shared/providers/MSWProvider';
 import { NotificationProvider } from '../shared/providers/NotificationProvider';
 
 const geistSans = Geist({
@@ -45,13 +44,11 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased font-sans bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100`}
       >
-        <MSWProvider>
-          <ReactQueryProvider>
-            <NotificationProvider>
-              <AppLayout>{children}</AppLayout>
-            </NotificationProvider>
-          </ReactQueryProvider>
-        </MSWProvider>
+        <ReactQueryProvider>
+          <NotificationProvider>
+            <AppLayout>{children}</AppLayout>
+          </NotificationProvider>
+        </ReactQueryProvider>
       </body>
     </html>
   );

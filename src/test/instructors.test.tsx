@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import Home from '@/src/app/page';
+import InstructorsRoute from '@/src/app/(public)/instructors/page';
 import { instructorKeys } from '@/src/features/instructor/api/instructor.keys';
 import InstructorsPage from '@/src/features/instructor/components/InstructorsPage';
 import type { Instructor } from '@/src/features/instructor/types/type';
@@ -20,6 +21,10 @@ afterEach(() => {
 
 it('홈의 주요 강사와 전체 강사 목록을 별도로 조회하고 캐시한다', async () => {
   const { rerender } = renderWithProviders(<Home />);
+  expect(
+    screen.getByRole('heading', { name: '학원 운영을 더 쉽고 간편하게' })
+  ).toBeVisible();
+  expect(screen.getByText('로딩 중...')).toBeVisible();
   await screen.findByRole('heading', { name: '강사진' });
 
   const major = queryClient.getQueryData<Instructor[]>(instructorKeys.major);
@@ -30,8 +35,9 @@ it('홈의 주요 강사와 전체 강사 목록을 별도로 조회하고 캐�
     ).toBeVisible();
   }
 
-  rerender(<InstructorsPage />);
-  await screen.findByRole('heading', { name: '강사 목록' });
+  rerender(<InstructorsRoute />);
+  expect(screen.getByRole('heading', { name: '강사 목록' })).toBeVisible();
+  await screen.findByRole('heading', { name: instructors[0].name });
 
   expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(
     instructors.length
