@@ -74,7 +74,7 @@ describe('로그인', () => {
     }
   );
 
-  it('성공하면 토큰을 저장하고 사용자 캐시를 무효화한 뒤 홈으로 이동한다', async () => {
+  it('성공하면 토큰을 저장하고 이전 사용자 캐시를 초기화한 뒤 홈으로 이동한다', async () => {
     queryClient.setQueryData(authKeys.me, null);
     const { submit } = renderLogin();
 
@@ -86,7 +86,7 @@ describe('로그인', () => {
     expect(useAuthStore.getState().accessToken).toBe(
       `valid-access-token-${user.id}`
     );
-    expect(queryClient.getQueryState(authKeys.me)?.isInvalidated).toBe(true);
+    expect(queryClient.getQueryData(authKeys.me)).toBeUndefined();
   });
 
   it('비밀번호가 틀리면 안내를 표시하고 같은 화면에서 다시 로그인할 수 있다', async () => {

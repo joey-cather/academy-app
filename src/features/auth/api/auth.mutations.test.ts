@@ -10,6 +10,7 @@ import {
   useAuthStore,
 } from '@/src/shared/hooks/useAuthStore';
 import { TestProviders } from '@/src/test/renderWithProviders';
+import { useSession } from '../hooks/useSession';
 import { useLoginMutation, useLogoutMutation } from './auth.mutations';
 import { useMeQuery } from './auth.queries';
 
@@ -70,6 +71,48 @@ describe('인증 상태와 사용자 정보 갱신', () => {
       queryClient.getQueryData(dashboardKeys.byUser(previousUser.id))
     ).toBeUndefined();
     await waitFor(() => expect(result.current.me?.id).toBe(nextUser.id));
+  });
+
+  it('계정 전환 중에는 이전 사용자 정보를 표시하지 않는다', async () => {
+    const previousUser = users[0];
+    const nextUser = users[1];
+    useAuthStore
+      .getState()
+      .setAccessToken(`valid-access-token-${previousUser.id}`);
+    const { result } = renderHook(
+      () => ({
+        session: useSession(),
+        login: useLoginMutation().mutateAsync,
+      }),
+      { wrapper: TestProviders }
+    );
+    await waitFor(() =>
+      expect(result.current.session.user?.id).toBe(previousUser.id)
+    );
+
+    const releaseRequest = Promise.withResolvers<void>();
+    const nextRequest = vi.fn(async () => {
+      await releaseRequest.promise;
+      return HttpResponse.json({ data: nextUser });
+    });
+    server.use(http.get('/api/me', nextRequest));
+
+    try {
+      await act(async () => {
+        await result.current.login({
+          email: nextUser.email,
+          password: nextUser.password,
+        });
+      });
+      await waitFor(() => expect(nextRequest).toHaveBeenCalledOnce());
+      expect(result.current.session.status).toBe('loading');
+      expect(result.current.session.user).toBeNull();
+    } finally {
+      releaseRequest.resolve();
+    }
+    await waitFor(() =>
+      expect(result.current.session.user?.id).toBe(nextUser.id)
+    );
   });
 
   it('새로고침 후 저장된 토큰으로 사용자 정보를 복원한다', async () => {

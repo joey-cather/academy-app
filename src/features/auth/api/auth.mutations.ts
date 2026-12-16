@@ -17,7 +17,7 @@ function useUpdateSession() {
     ]);
     queryClient.removeQueries({ queryKey: dashboardKeys.all });
     useAuthStore.getState().setAccessToken(accessToken);
-    void queryClient.invalidateQueries({ queryKey: authKeys.me });
+    void queryClient.resetQueries({ queryKey: authKeys.me });
   };
 }
 
