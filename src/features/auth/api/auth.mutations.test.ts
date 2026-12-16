@@ -3,6 +3,8 @@ import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 import { users } from '@/src/mocks/data/users';
 import { server } from '@/src/mocks/server';
+import { dashboardKeys } from '@/src/features/dashboard/api/dashboard.keys';
+import { queryClient } from '@/src/shared/api/queryClient';
 import {
   restoreAuthSession,
   useAuthStore,
@@ -36,13 +38,38 @@ describe('인증 상태와 사용자 정보 갱신', () => {
       `valid-access-token-${id}`
     );
     await waitFor(() => expect(result.current.me?.id).toBe(id));
+    queryClient.setQueryData(dashboardKeys.byUser(id), []);
 
     await act(async () => {
       await result.current.logout();
     });
     expect(useAuthStore.getState().accessToken).toBeNull();
     expect(sessionStorage.getItem('academy-access-token')).toBeNull();
+    expect(queryClient.getQueryData(dashboardKeys.byUser(id))).toBeUndefined();
     await waitFor(() => expect(result.current.me).toBeNull());
+  });
+
+  it('다른 계정으로 로그인하면 이전 계정의 대시보드 캐시를 지운다', async () => {
+    const previousUser = users[0];
+    const nextUser = users[1];
+    useAuthStore
+      .getState()
+      .setAccessToken(`valid-access-token-${previousUser.id}`);
+    const { result } = renderSession();
+    await waitFor(() => expect(result.current.me?.id).toBe(previousUser.id));
+    queryClient.setQueryData(dashboardKeys.byUser(previousUser.id), []);
+
+    await act(async () => {
+      await result.current.login({
+        email: nextUser.email,
+        password: nextUser.password,
+      });
+    });
+
+    expect(
+      queryClient.getQueryData(dashboardKeys.byUser(previousUser.id))
+    ).toBeUndefined();
+    await waitFor(() => expect(result.current.me?.id).toBe(nextUser.id));
   });
 
   it('새로고침 후 저장된 토큰으로 사용자 정보를 복원한다', async () => {

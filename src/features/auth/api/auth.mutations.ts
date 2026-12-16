@@ -2,6 +2,7 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '@/src/shared/hooks/useAuthStore';
+import { dashboardKeys } from '../../dashboard/api/dashboard.keys';
 import { createUser, loginUser, logoutUser } from './auth.api';
 import { authKeys } from './auth.keys';
 
@@ -9,8 +10,12 @@ function useUpdateSession() {
   const queryClient = useQueryClient();
 
   return async (accessToken: string | null) => {
-    // 인증 상태가 바뀌기 전에 시작한 사용자 조회 결과가 캐시에 남지 않도록 한다.
-    await queryClient.cancelQueries({ queryKey: authKeys.me });
+    // 이전 세션에서 시작한 조회와 대시보드 캐시를 새 세션에 남기지 않는다.
+    await Promise.all([
+      queryClient.cancelQueries({ queryKey: authKeys.me }),
+      queryClient.cancelQueries({ queryKey: dashboardKeys.all }),
+    ]);
+    queryClient.removeQueries({ queryKey: dashboardKeys.all });
     useAuthStore.getState().setAccessToken(accessToken);
     void queryClient.invalidateQueries({ queryKey: authKeys.me });
   };
