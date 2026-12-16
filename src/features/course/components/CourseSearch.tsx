@@ -1,7 +1,9 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
+
+const SEARCH_DELAY_MS = 250;
 
 const CourseSearch = () => {
   const router = useRouter();
@@ -11,25 +13,51 @@ const CourseSearch = () => {
 
   const [inputValue, setInputValue] = useState(currentKeyword);
   const [previousKeyword, setPreviousKeyword] = useState(currentKeyword);
+  const [submittedKeyword, setSubmittedKeyword] = useState(currentKeyword);
   const [isComposing, setIsComposing] = useState(false);
+  const searchParamsRef = useRef(searchParams);
+  const submittedKeywordRef = useRef(currentKeyword);
+  const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    searchParamsRef.current = searchParams;
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (currentKeyword === submittedKeywordRef.current) return;
+    if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+    submittedKeywordRef.current = currentKeyword;
+  }, [currentKeyword]);
 
   if (previousKeyword !== currentKeyword && !isComposing) {
     setPreviousKeyword(currentKeyword);
-    setInputValue(currentKeyword);
+    if (currentKeyword !== submittedKeyword) {
+      setSubmittedKeyword(currentKeyword);
+      setInputValue(currentKeyword);
+    }
   }
 
-  const updateParams = useCallback(
-    (params: { keyword?: string }) => {
-      const newParams = new URLSearchParams(searchParams);
-
-      if (params.keyword !== undefined) {
-        if (params.keyword) newParams.set('keyword', params.keyword);
-        else newParams.delete('keyword');
-      }
-
-      router.push(`/courses?${newParams.toString()}`);
+  useEffect(
+    () => () => {
+      if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
     },
-    [searchParams, router]
+    []
+  );
+
+  const scheduleSearch = useCallback(
+    (keyword: string) => {
+      if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+      searchTimerRef.current = setTimeout(() => {
+        const newParams = new URLSearchParams(searchParamsRef.current);
+        if (keyword) newParams.set('keyword', keyword);
+        else newParams.delete('keyword');
+        if ((searchParamsRef.current.get('keyword') ?? '') === keyword) return;
+        submittedKeywordRef.current = keyword;
+        setSubmittedKeyword(keyword);
+        router.push(`/courses?${newParams.toString()}`);
+      }, SEARCH_DELAY_MS);
+    },
+    [router]
   );
 
   return (
@@ -43,14 +71,15 @@ const CourseSearch = () => {
           value={inputValue}
           onChange={(e) => {
             setInputValue(e.target.value);
-            if (!isComposing) {
-              updateParams({ keyword: e.target.value });
-            }
+            if (!isComposing) scheduleSearch(e.target.value);
           }}
-          onCompositionStart={() => setIsComposing(true)}
+          onCompositionStart={() => {
+            if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+            setIsComposing(true);
+          }}
           onCompositionEnd={(e) => {
             setIsComposing(false);
-            updateParams({ keyword: e.currentTarget.value });
+            scheduleSearch(e.currentTarget.value);
           }}
           className="w-full rounded-lg border border-zinc-300 p-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:border-zinc-600 dark:bg-zinc-900 dark:text-gray-100 dark:focus-visible:outline-zinc-100"
         />

@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { courses } from '@/src/mocks/data/courses';
@@ -125,6 +125,34 @@ describe('강의 목록과 검색', () => {
     expect(currentUrl.searchParams.get('category')).toBe('coding');
   });
 
+  it('빠르게 이어지는 입력은 마지막 검색어로 한 번만 이동한다', async () => {
+    const input = renderCourses();
+    await expectCourseCount(courses.length);
+
+    fireEvent.change(input, { target: { value: 'R' } });
+    fireEvent.change(input, { target: { value: 'Re' } });
+    fireEvent.change(input, { target: { value: 'React' } });
+
+    expect(input).toHaveValue('React');
+    expect(router.push).not.toHaveBeenCalled();
+    await waitFor(() => expect(router.push).toHaveBeenCalledOnce());
+    expect(currentUrl.searchParams.get('keyword')).toBe('React');
+    await expectCourseCount(1);
+  });
+
+  it('검색 대기 중 바뀐 카테고리를 최종 검색 URL에 유지한다', async () => {
+    const input = renderCourses();
+    await expectCourseCount(courses.length);
+
+    fireEvent.change(input, { target: { value: 'React' } });
+    fireEvent.click(screen.getByRole('button', { name: 'coding' }));
+
+    await waitFor(() => expect(router.push).toHaveBeenCalledTimes(2));
+    expect(currentUrl.searchParams.get('keyword')).toBe('React');
+    expect(currentUrl.searchParams.get('category')).toBe('coding');
+    await expectCourseCount(1);
+  });
+
   it('한글 조합 중에는 검색을 보류하고 조합이 끝나면 한 번만 검색한다', async () => {
     const input = renderCourses();
     await expectCourseCount(courses.length);
@@ -136,7 +164,8 @@ describe('강의 목록과 검색', () => {
     expect(router.push).not.toHaveBeenCalled();
 
     fireEvent.compositionEnd(input);
-    expect(router.push).toHaveBeenCalledOnce();
+    expect(router.push).not.toHaveBeenCalled();
+    await waitFor(() => expect(router.push).toHaveBeenCalledOnce());
     expect(currentUrl.searchParams.get('keyword')).toBe('수학');
     await expectCourseCount(1);
     expect(
