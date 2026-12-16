@@ -47,6 +47,7 @@ describe('문의 등록', () => {
       })
     );
     const { submit } = await renderContact();
+    expect(screen.getByRole('textbox', { name: '메시지' })).toBeVisible();
     submit(inquiry);
     expect(screen.getByDisplayValue(inquiry.name)).not.toHaveAttribute(
       'readonly'

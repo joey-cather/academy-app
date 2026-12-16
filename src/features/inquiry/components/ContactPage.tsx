@@ -4,6 +4,7 @@ import Link from 'next/link';
 import useContactForm from '../hooks/useContactForm';
 import { useMeQuery } from '@/src/features/auth/api/auth.queries';
 import { useEffect } from 'react';
+import { TextAreaField, TextField } from '@/src/shared/components/FormField';
 
 const ContactPage = () => {
   const {
@@ -37,67 +38,35 @@ const ContactPage = () => {
       </h1>
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-200">
-            이름
-          </label>
-          <input
-            type="text"
-            {...register('name')}
-            readOnly={!!me}
-            className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50 dark:focus:border-zinc-100 dark:focus:ring-zinc-100"
-          />
-          {errors.name && (
-            <p className="mt-1 text-sm text-red-600">{errors.name.message}</p>
-          )}
-        </div>
+        <TextField
+          label="이름"
+          type="text"
+          readOnly={!!me}
+          error={errors.name?.message}
+          {...register('name')}
+        />
 
-        <div>
-          <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-200">
-            이메일
-          </label>
-          <input
-            type="email"
-            {...register('email')}
-            readOnly={!!me}
-            className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50 dark:focus:border-zinc-100 dark:focus:ring-zinc-100"
-          />
-          {errors.email && (
-            <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>
-          )}
-        </div>
+        <TextField
+          label="이메일"
+          type="email"
+          readOnly={!!me}
+          error={errors.email?.message}
+          {...register('email')}
+        />
 
-        <div>
-          <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-200">
-            제목
-          </label>
-          <input
-            type="text"
-            {...register('subject')}
-            className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50 dark:focus:border-zinc-100 dark:focus:ring-zinc-100"
-          />
-          {errors.subject && (
-            <p className="mt-1 text-sm text-red-600">
-              {errors.subject.message}
-            </p>
-          )}
-        </div>
+        <TextField
+          label="제목"
+          type="text"
+          error={errors.subject?.message}
+          {...register('subject')}
+        />
 
-        <div>
-          <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-200">
-            메시지
-          </label>
-          <textarea
-            {...register('message')}
-            rows={5}
-            className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50 dark:focus:border-zinc-100 dark:focus:ring-zinc-100"
-          />
-          {errors.message && (
-            <p className="mt-1 text-sm text-red-600">
-              {errors.message.message}
-            </p>
-          )}
-        </div>
+        <TextAreaField
+          label="메시지"
+          rows={5}
+          error={errors.message?.message}
+          {...register('message')}
+        />
 
         <button
           type="submit"

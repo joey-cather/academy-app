@@ -45,6 +45,16 @@ describe('로그인', () => {
     expect(
       screen.getByText('비밀번호는 최소 6자 이상이어야 합니다.')
     ).toBeVisible();
+    expect(screen.getByRole('textbox', { name: '메일' })).toHaveAttribute(
+      'aria-invalid',
+      'true'
+    );
+    expect(
+      screen.getByRole('textbox', { name: '메일' })
+    ).toHaveAccessibleDescription('메일 형식이 올바르지 않아요.');
+    expect(screen.getByLabelText('비밀번호')).toHaveAccessibleDescription(
+      '비밀번호는 최소 6자 이상이어야 합니다.'
+    );
   });
 
   it.each([

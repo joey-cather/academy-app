@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { TextField } from '@/src/shared/components/FormField';
 import useLoginForm from '../hooks/useLoginForm';
 
 const LoginPage = () => {
@@ -17,37 +18,21 @@ const LoginPage = () => {
       </h1>
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-200">
-            메일
-          </label>
-          <input
-            type="email"
-            autoComplete="email"
-            {...register('email')}
-            className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50 dark:focus:border-zinc-100 dark:focus:ring-zinc-100"
-          />
-          {errors.email && (
-            <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>
-          )}
-        </div>
+        <TextField
+          label="메일"
+          type="email"
+          autoComplete="email"
+          error={errors.email?.message}
+          {...register('email')}
+        />
 
-        <div>
-          <label className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-200">
-            비밀번호
-          </label>
-          <input
-            type="password"
-            autoComplete="current-password"
-            {...register('password')}
-            className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50 dark:focus:border-zinc-100 dark:focus:ring-zinc-100"
-          />
-          {errors.password && (
-            <p className="mt-1 text-sm text-red-600">
-              {errors.password.message}
-            </p>
-          )}
-        </div>
+        <TextField
+          label="비밀번호"
+          type="password"
+          autoComplete="current-password"
+          error={errors.password?.message}
+          {...register('password')}
+        />
 
         <button
           type="submit"
