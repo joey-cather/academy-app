@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { users } from '@/src/mocks/data/users';
 import { server } from '@/src/mocks/server';
 import { dashboardKeys } from '@/src/features/dashboard/api/dashboard.keys';
+import { courseKeys } from '@/src/features/course/api/course.keys';
 import { queryClient } from '@/src/shared/api/queryClient';
 import {
   restoreAuthSession,
@@ -40,6 +41,8 @@ describe('인증 상태와 사용자 정보 갱신', () => {
     );
     await waitFor(() => expect(result.current.me?.id).toBe(id));
     queryClient.setQueryData(dashboardKeys.byUser(id), []);
+    queryClient.setQueryData(dashboardKeys.byUser(users[1].id), []);
+    queryClient.setQueryData(courseKeys.detail('1'), { title: '공개 강의' });
 
     await act(async () => {
       await result.current.logout();
@@ -47,7 +50,45 @@ describe('인증 상태와 사용자 정보 갱신', () => {
     expect(useAuthStore.getState().accessToken).toBeNull();
     expect(sessionStorage.getItem('academy-access-token')).toBeNull();
     expect(queryClient.getQueryData(dashboardKeys.byUser(id))).toBeUndefined();
+    expect(
+      queryClient.getQueryData(dashboardKeys.byUser(users[1].id))
+    ).toBeUndefined();
+    expect(queryClient.getQueryData(courseKeys.detail('1'))).toEqual({
+      title: '공개 강의',
+    });
     await waitFor(() => expect(result.current.me).toBeNull());
+  });
+
+  it('로그아웃 전에 시작한 대시보드 조회가 뒤늦게 끝나도 캐시를 되살리지 않는다', async () => {
+    useAuthStore.getState().setAccessToken(`valid-access-token-${id}`);
+    const started = Promise.withResolvers<void>();
+    const release = Promise.withResolvers<void>();
+    const dashboardKey = dashboardKeys.byUser(id);
+    const pendingQuery = queryClient
+      .fetchQuery({
+        queryKey: dashboardKey,
+        queryFn: async () => {
+          started.resolve();
+          await release.promise;
+          return [{ id: 1 }];
+        },
+      })
+      .catch(() => undefined);
+
+    try {
+      await started.promise;
+      const { result } = renderHook(useLogoutMutation, {
+        wrapper: TestProviders,
+      });
+      await act(async () => {
+        await result.current.mutateAsync();
+      });
+    } finally {
+      release.resolve();
+    }
+
+    await pendingQuery;
+    expect(queryClient.getQueryData(dashboardKey)).toBeUndefined();
   });
 
   it('다른 계정으로 로그인하면 이전 계정의 대시보드 캐시를 지운다', async () => {
