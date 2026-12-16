@@ -38,9 +38,12 @@ async function renderCourses() {
   await screen.findByText(activeCourse);
 }
 
-function selectOption(trigger: RegExp, option: string) {
-  fireEvent.click(screen.getByRole('button', { name: trigger }));
-  fireEvent.click(screen.getByRole('button', { name: option }));
+function selectOption(label: string, option: string) {
+  const select = screen.getByRole('combobox', { name: label });
+  const value = within(select)
+    .getByRole('option', { name: option })
+    .getAttribute('value');
+  fireEvent.change(select, { target: { value } });
 }
 
 describe('수강 관리', () => {
@@ -57,7 +60,7 @@ describe('수강 관리', () => {
 
   it('강의명은 대소문자 구분 없이 검색하고 강사명으로도 검색한다', async () => {
     await renderCourses();
-    const search = screen.getByRole('textbox');
+    const search = screen.getByRole('textbox', { name: '수강 강좌 검색' });
 
     fireEvent.change(search, { target: { value: 'jAvAsCrIpT' } });
     expect(screen.getByText(completedCourse)).toBeVisible();
@@ -70,18 +73,18 @@ describe('수강 관리', () => {
 
   it('수강 상태와 카테고리를 함께 적용하고 조건을 해제하면 결과를 복원한다', async () => {
     await renderCourses();
-    selectOption(/상태 전체.*▼/, '수강 중');
+    selectOption('수강 상태', '수강 중');
     expect(screen.getByText(activeCourse)).toBeVisible();
     expect(screen.queryByText(completedCourse)).not.toBeInTheDocument();
 
-    selectOption(/카테고리 전체.*▼/, '코딩');
+    selectOption('강좌 카테고리', '코딩');
     expect(screen.getByText('검색된 강좌가 없습니다.')).toBeVisible();
 
-    selectOption(/수강 중.*▼/, '상태 전체');
+    selectOption('수강 상태', '상태 전체');
     expect(screen.getByText(completedCourse)).toBeVisible();
     expect(screen.queryByText(activeCourse)).not.toBeInTheDocument();
 
-    selectOption(/코딩.*▼/, '카테고리 전체');
+    selectOption('강좌 카테고리', '카테고리 전체');
     expect(screen.getByText(activeCourse)).toBeVisible();
     expect(screen.getByText(completedCourse)).toBeVisible();
   });

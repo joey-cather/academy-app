@@ -26,8 +26,14 @@ const CourseFilter = () => {
 
   return (
     <div className="mb-8 space-y-4">
-      <div className="flex flex-wrap gap-2">
+      <div
+        role="group"
+        aria-label="강좌 카테고리"
+        className="flex flex-wrap gap-2"
+      >
         <button
+          type="button"
+          aria-pressed={!currentCategory}
           onClick={() => updateParams({ category: '' })}
           className={`px-3 py-1 rounded-full text-sm ${
             !currentCategory
@@ -43,6 +49,8 @@ const CourseFilter = () => {
 
           return (
             <button
+              type="button"
+              aria-pressed={active}
               key={category}
               onClick={() => updateParams({ category })}
               className={`px-3 py-1 rounded-full text-sm ${

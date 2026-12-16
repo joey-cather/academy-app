@@ -63,9 +63,22 @@ describe('강의 목록과 검색', () => {
   it('URL의 검색어를 복원하고 영문 대소문자를 구분하지 않는다', async () => {
     const input = renderCourses('?keyword=rEaCt');
     expect(input).toHaveValue('rEaCt');
+    expect(screen.getByRole('textbox', { name: '강좌 검색' })).toBe(input);
 
     await expectCourseCount(1);
     expect(screen.getByRole('heading', { name: 'React 심화' })).toBeVisible();
+  });
+
+  it('URL 검색어가 바뀌면 검색창도 해당 값으로 갱신한다', async () => {
+    const input = renderCourses('?keyword=React');
+    await expectCourseCount(1);
+
+    act(() => router.push('/courses?keyword=수학'));
+
+    expect(input).toHaveValue('수학');
+    expect(
+      await screen.findByRole('heading', { name: '기초 수학 개념' })
+    ).toBeVisible();
   });
 
   it('카테고리 변경과 전체 선택 시 검색어를 유지한다', async () => {
@@ -74,6 +87,10 @@ describe('강의 목록과 검색', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'coding' }));
     await expectCourseCount(1);
+    expect(screen.getByRole('button', { name: 'coding' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
     expect(currentUrl.pathname).toBe('/courses');
     expect(currentUrl.searchParams.get('keyword')).toBe('기초');
     expect(currentUrl.searchParams.get('category')).toBe('coding');
@@ -83,6 +100,10 @@ describe('강의 목록과 검색', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '전체' }));
     await expectCourseCount(4);
+    expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
     expect(currentUrl.searchParams.has('category')).toBe(false);
     expect(currentUrl.searchParams.get('keyword')).toBe('기초');
   });

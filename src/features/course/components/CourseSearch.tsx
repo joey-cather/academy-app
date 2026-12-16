@@ -10,7 +10,13 @@ const CourseSearch = () => {
   const currentKeyword = searchParams.get('keyword') ?? '';
 
   const [inputValue, setInputValue] = useState(currentKeyword);
+  const [previousKeyword, setPreviousKeyword] = useState(currentKeyword);
   const [isComposing, setIsComposing] = useState(false);
+
+  if (previousKeyword !== currentKeyword && !isComposing) {
+    setPreviousKeyword(currentKeyword);
+    setInputValue(currentKeyword);
+  }
 
   const updateParams = useCallback(
     (params: { keyword?: string }) => {
@@ -29,23 +35,26 @@ const CourseSearch = () => {
   return (
     <div className="flex flex-col sm:flex-row gap-3 bg-zinc-50 dark:bg-zinc-800 p-4 rounded-xl shadow-md items-center mb-8">
       {/* 검색창 */}
-      <input
-        type="text"
-        placeholder="강좌 이름 검색"
-        value={inputValue}
-        onChange={(e) => {
-          setInputValue(e.target.value);
-          if (!isComposing) {
-            updateParams({ keyword: e.target.value });
-          }
-        }}
-        onCompositionStart={() => setIsComposing(true)}
-        onCompositionEnd={(e) => {
-          setIsComposing(false);
-          updateParams({ keyword: e.currentTarget.value }); // 조합 완료 후 URL 업데이트
-        }}
-        className="w-full sm:flex-1 border border-zinc-300 dark:border-zinc-600 rounded-lg p-2 text-sm focus:outline-none focus:ring-1 focus:ring-gray-500 dark:bg-zinc-900 dark:text-gray-100"
-      />
+      <label className="w-full sm:flex-1">
+        <span className="sr-only">강좌 검색</span>
+        <input
+          type="text"
+          placeholder="강좌 이름 검색"
+          value={inputValue}
+          onChange={(e) => {
+            setInputValue(e.target.value);
+            if (!isComposing) {
+              updateParams({ keyword: e.target.value });
+            }
+          }}
+          onCompositionStart={() => setIsComposing(true)}
+          onCompositionEnd={(e) => {
+            setIsComposing(false);
+            updateParams({ keyword: e.currentTarget.value });
+          }}
+          className="w-full rounded-lg border border-zinc-300 p-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:border-zinc-600 dark:bg-zinc-900 dark:text-gray-100 dark:focus-visible:outline-zinc-100"
+        />
+      </label>
     </div>
   );
 };
