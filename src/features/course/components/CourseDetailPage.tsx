@@ -107,7 +107,7 @@ const CourseDetailPage = ({ courseId }: { courseId: string }) => {
   }
 
   return (
-    <div className="w-5xl mx-auto px-4 py-8">
+    <div className="mx-auto w-full min-w-0 max-w-5xl px-4 py-8">
       <div className="mb-6">
         <Link
           href="/courses"
@@ -118,14 +118,14 @@ const CourseDetailPage = ({ courseId }: { courseId: string }) => {
       </div>
 
       {/* 강좌 제목 */}
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-4xl font-extrabold text-zinc-900 dark:text-zinc-100">
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="min-w-0 break-words text-3xl font-extrabold text-zinc-900 sm:text-4xl dark:text-zinc-100">
           {courseDetail.title}
         </h1>
         {me && (
           <button
             onClick={() => handleRegisterEnrollment(me.id)}
-            className="rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+            className="self-start rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-800 sm:shrink-0 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
           >
             수강 신청
           </button>
@@ -135,7 +135,7 @@ const CourseDetailPage = ({ courseId }: { courseId: string }) => {
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
         <CourseInformation courseDetail={courseDetail} />
 
-        <div className="lg:col-span-2">
+        <div className="min-w-0 lg:col-span-2">
           {/* 커리큘럼 */}
           <CurriculumList curriculum={curriculum} />
 

@@ -67,14 +67,14 @@ const Header = () => {
 
   return (
     <header className="border-b border-zinc-200 bg-white/80 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/80">
-      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4">
-        <div className="flex items-center gap-8">
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 py-3 lg:min-h-16 lg:flex-row lg:items-center lg:justify-between lg:py-0">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-8 gap-y-2">
           <Link href="/" className="flex items-center gap-2">
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-zinc-900 text-xs font-semibold text-white ring-1 ring-zinc-300 dark:ring-zinc-700">
               A
             </span>
           </Link>
-          <nav className="flex items-center gap-4 text-sm text-zinc-700 dark:text-zinc-200">
+          <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-zinc-700 dark:text-zinc-200">
             <Link
               href="/courses"
               className="hover:text-zinc-900 hover:scale-105 dark:hover:text-white"
@@ -101,7 +101,7 @@ const Header = () => {
             </Link>
           </nav>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 self-end lg:self-auto">
           <button
             type="button"
             onClick={handleToggleTheme}

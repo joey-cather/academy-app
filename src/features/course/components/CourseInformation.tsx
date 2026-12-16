@@ -3,7 +3,7 @@ import type { Course } from '../types/type';
 
 const CourseInformation = ({ courseDetail }: { courseDetail: Course }) => {
   return (
-    <div className="lg:col-span-3">
+    <div className="min-w-0 lg:col-span-3">
       {/* 강좌 썸네일 */}
       {courseDetail.thumbnail && (
         <div className="relative h-60 rounded-xl mb-8 overflow-hidden">
