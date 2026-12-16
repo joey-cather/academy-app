@@ -1,4 +1,12 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
+import { hydrateRoot, type Root } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import Header from './Header';
 
@@ -120,6 +128,30 @@ describe('Header dark mode toggle', () => {
 
     expect(document.documentElement.dataset.theme).toBe('dark');
     expect(getThemeToggle('dark')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('저장된 다크 테마로 새로고침해도 하이드레이션 오류가 없다', async () => {
+    localStorage.setItem('theme', 'dark');
+    const container = document.createElement('div');
+    container.innerHTML = renderToString(<Header />);
+    document.body.append(container);
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
+    let root: Root | undefined;
+
+    try {
+      await act(async () => {
+        root = hydrateRoot(container, <Header />);
+      });
+      expect(consoleError).not.toHaveBeenCalled();
+      expect(document.documentElement.dataset.theme).toBe('dark');
+      expect(getThemeToggle('dark')).toHaveAttribute('aria-pressed', 'true');
+    } finally {
+      await act(async () => root?.unmount());
+      container.remove();
+      consoleError.mockRestore();
+    }
   });
 
   it('falls back to the system dark preference when no stored theme exists', () => {

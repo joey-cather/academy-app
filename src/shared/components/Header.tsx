@@ -3,21 +3,36 @@ import Link from 'next/link';
 import { useSession } from '@/src/features/auth/hooks/useSession';
 import { useLogoutMutation } from '@/src/features/auth/api/auth.mutations';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { useNotification } from '../providers/NotificationProvider';
+
+type Theme = 'light' | 'dark';
+const themeChangeEvent = 'academy-theme-change';
+
+function getTheme(): Theme {
+  const stored = localStorage.getItem('theme');
+  if (stored === 'light' || stored === 'dark') return stored;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches
+    ? 'dark'
+    : 'light';
+}
+
+function subscribeTheme(onChange: () => void) {
+  const preference = window.matchMedia('(prefers-color-scheme: dark)');
+  window.addEventListener('storage', onChange);
+  window.addEventListener(themeChangeEvent, onChange);
+  preference.addEventListener('change', onChange);
+
+  return () => {
+    window.removeEventListener('storage', onChange);
+    window.removeEventListener(themeChangeEvent, onChange);
+    preference.removeEventListener('change', onChange);
+  };
+}
 
 const Header = () => {
   const { status } = useSession();
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    if (typeof window === 'undefined') return 'light';
-
-    const stored = localStorage.getItem('theme');
-    if (stored === 'light' || stored === 'dark') return stored;
-
-    return window.matchMedia('(prefers-color-scheme: dark)').matches
-      ? 'dark'
-      : 'light';
-  });
+  const theme = useSyncExternalStore(subscribeTheme, getTheme, () => 'light');
 
   const { mutateAsync: logout } = useLogoutMutation();
 
@@ -31,8 +46,8 @@ const Header = () => {
 
   const handleToggleTheme = useCallback(() => {
     const next = theme === 'dark' ? 'light' : 'dark';
-    setTheme(next);
     localStorage.setItem('theme', next);
+    window.dispatchEvent(new Event(themeChangeEvent));
   }, [theme]);
 
   const handleClickDashboard = useCallback(() => {
