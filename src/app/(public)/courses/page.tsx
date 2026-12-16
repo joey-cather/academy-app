@@ -1,6 +1,13 @@
 import { Suspense } from 'react';
 import CoursesPage from '@/src/features/course/components/CoursesPage';
 import StatusMessage from '@/src/shared/components/StatusMessage';
+import { publicMetadata } from '@/src/shared/lib/publicMetadata';
+
+export const metadata = publicMetadata({
+  title: '강좌 목록 | 아카데미 앱',
+  description: '아카데미 앱의 온라인 강좌를 분야별로 찾고 살펴보세요.',
+  path: '/courses',
+});
 
 export default function Courses() {
   return (

@@ -1,4 +1,11 @@
 import InstructorsPage from '@/src/features/instructor/components/InstructorsPage';
+import { publicMetadata } from '@/src/shared/lib/publicMetadata';
+
+export const metadata = publicMetadata({
+  title: '강사진 | 아카데미 앱',
+  description: '아카데미 앱 강사진의 소개와 담당 분야를 살펴보세요.',
+  path: '/instructors',
+});
 
 export default function Instructors() {
   return (

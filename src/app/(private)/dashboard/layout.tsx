@@ -1,5 +1,10 @@
 import type { ReactNode } from 'react';
+import type { Metadata } from 'next';
 import DashboardLayout from '@/src/features/dashboard/components/DashboardLayout';
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 export default function DashboardRouteLayout({
   children,

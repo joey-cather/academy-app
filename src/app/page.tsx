@@ -1,14 +1,17 @@
 import type { Metadata } from 'next';
 import HomeHighlights from '../features/home/components/HomeHighlights';
+import { publicMetadata } from '../shared/lib/publicMetadata';
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ?? 'https://academy-app-deploy.vercel.app';
 
 export const metadata: Metadata = {
-  title: '학원 관리 시스템 | 홈',
-  description: '강좌, 강사 관리와 대시보드 확인까지 가능한 학원 관리 시스템.',
+  ...publicMetadata({
+    title: '학원 관리 시스템 | 홈',
+    description: '강좌, 강사 관리와 대시보드 확인까지 가능한 학원 관리 시스템.',
+    path: '/',
+  }),
   keywords: ['강좌 관리', '강사 관리', '대시보드'],
-  alternates: { canonical: '/' },
 };
 
 export default function Home() {
