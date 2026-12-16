@@ -15,8 +15,15 @@ import { useNotification } from '@/src/shared/providers/NotificationProvider';
 import { useMeQuery } from '../../auth/api/auth.queries';
 import { ApiError } from '@/src/shared/lib/apiClient';
 import StatusMessage from '@/src/shared/components/StatusMessage';
+import type { Course } from '../types/type';
 
-const CourseDetailPage = ({ courseId }: { courseId: string }) => {
+const CourseDetailPage = ({
+  courseId,
+  initialCourse,
+}: {
+  courseId: string;
+  initialCourse?: Course;
+}) => {
   const { data: me } = useMeQuery();
 
   const {
@@ -24,7 +31,7 @@ const CourseDetailPage = ({ courseId }: { courseId: string }) => {
     isLoading: isCourseLoading,
     isError: isCourseError,
     error: courseError,
-  } = useCourseQuery(courseId);
+  } = useCourseQuery(courseId, initialCourse);
 
   const {
     data: curriculum = [],
@@ -76,9 +83,6 @@ const CourseDetailPage = ({ courseId }: { courseId: string }) => {
     [notify, mutateAsync, courseId]
   );
 
-  const isLoading = isCourseLoading || isCurriculumLoading || isReviewsLoading;
-  const isError = isCourseError || isCurriculumError || isReviewsError;
-
   if (courseError instanceof ApiError && courseError.statusCode === 404)
     return (
       <div className="mt-8 text-center">
@@ -91,9 +95,9 @@ const CourseDetailPage = ({ courseId }: { courseId: string }) => {
       </div>
     );
 
-  if (isLoading)
+  if (isCourseLoading)
     return <StatusMessage kind="loading">로딩 중...</StatusMessage>;
-  if (isError)
+  if (isCourseError)
     return (
       <StatusMessage kind="error">
         강좌 정보를 불러올 수 없습니다.
@@ -139,10 +143,26 @@ const CourseDetailPage = ({ courseId }: { courseId: string }) => {
 
         <div className="min-w-0 lg:col-span-2">
           {/* 커리큘럼 */}
-          <CurriculumList curriculum={curriculum} />
+          {isCurriculumLoading ? (
+            <StatusMessage kind="loading">커리큘럼 로딩 중...</StatusMessage>
+          ) : isCurriculumError ? (
+            <StatusMessage kind="error">
+              커리큘럼을 불러올 수 없습니다.
+            </StatusMessage>
+          ) : (
+            <CurriculumList curriculum={curriculum} />
+          )}
 
           {/* 수강 후기 */}
-          <ReviewsList reviews={reviews} />
+          {isReviewsLoading ? (
+            <StatusMessage kind="loading">수강 후기 로딩 중...</StatusMessage>
+          ) : isReviewsError ? (
+            <StatusMessage kind="error">
+              수강 후기를 불러올 수 없습니다.
+            </StatusMessage>
+          ) : (
+            <ReviewsList reviews={reviews} />
+          )}
         </div>
       </div>
     </div>

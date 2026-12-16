@@ -6,7 +6,8 @@ import {
   useQuery,
 } from '@tanstack/react-query';
 import { queryPolicy } from '@/src/shared/api/queryPolicy';
-import type { CourseFilters } from '../types/type';
+import type { Course, CourseFilters } from '../types/type';
+import type { PaginatedResponse } from '@/src/shared/types/type';
 import {
   getCourse,
   getCurriculum,
@@ -23,7 +24,10 @@ export const useMajorCoursesQuery = () =>
     queryFn: getMajorCourses,
   });
 
-export const usePaginatedCoursesQuery = (filters: CourseFilters) => {
+export const usePaginatedCoursesQuery = (
+  filters: CourseFilters,
+  initialPage?: PaginatedResponse<Course>
+) => {
   const params = { ...filters, pageSize: 20 };
 
   return useInfiniteQuery({
@@ -35,14 +39,18 @@ export const usePaginatedCoursesQuery = (filters: CourseFilters) => {
     getNextPageParam: ({ page, totalPages }) =>
       page < totalPages ? page + 1 : undefined,
     placeholderData: keepPreviousData,
+    initialData: initialPage
+      ? { pages: [initialPage], pageParams: [1] }
+      : undefined,
   });
 };
 
-export const useCourseQuery = (courseId: string) =>
+export const useCourseQuery = (courseId: string, initialCourse?: Course) =>
   useQuery({
     ...queryPolicy.catalog,
     queryKey: courseKeys.detail(courseId),
     queryFn: () => getCourse(courseId),
+    initialData: initialCourse,
   });
 
 export const useCurriculumQuery = (courseId: string) =>

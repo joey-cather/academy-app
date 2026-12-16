@@ -2,8 +2,9 @@ import { Suspense } from 'react';
 import CoursesPage from '@/src/features/course/components/CoursesPage';
 import StatusMessage from '@/src/shared/components/StatusMessage';
 import { publicMetadata } from '@/src/shared/lib/publicMetadata';
-import { getCoursesForSeo } from '@/src/shared/lib/getCoursesForSeo';
+import { getFirstCoursePageForSeo } from '@/src/shared/lib/getCoursesForSeo';
 import { serializeJsonLd, siteUrl } from '@/src/shared/lib/seo';
+import { isCourseCategory } from '@/src/features/course/types/type';
 
 export const metadata = publicMetadata({
   title: '강좌 목록 | 아카데미 앱',
@@ -13,10 +14,29 @@ export const metadata = publicMetadata({
 
 export const revalidate = 300;
 
-export default async function Courses() {
-  const courses = await getCoursesForSeo(1);
+export default async function Courses({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    category?: string | string[];
+    keyword?: string | string[];
+  }>;
+}) {
+  const params = await searchParams;
+  const filters = {
+    category:
+      typeof params.category === 'string' && isCourseCategory(params.category)
+        ? params.category
+        : undefined,
+    keyword:
+      typeof params.keyword === 'string'
+        ? params.keyword || undefined
+        : undefined,
+  };
+  const initialPage = await getFirstCoursePageForSeo(filters);
+  const courses = initialPage?.items ?? [];
   const courseListJsonLd =
-    courses.length >= 3
+    !filters.category && !filters.keyword && courses.length >= 3
       ? {
           '@context': 'https://schema.org',
           '@type': 'ItemList',
@@ -56,7 +76,7 @@ export default async function Courses() {
         <Suspense
           fallback={<StatusMessage kind="loading">로딩 중...</StatusMessage>}
         >
-          <CoursesPage />
+          <CoursesPage initialPage={initialPage} initialFilters={filters} />
         </Suspense>
       </div>
     </div>

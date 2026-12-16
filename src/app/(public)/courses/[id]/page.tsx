@@ -137,7 +137,7 @@ export default async function CourseDetail({
           }}
         />
       ) : null}
-      <CourseDetailPage courseId={id} />
+      <CourseDetailPage courseId={id} initialCourse={course ?? undefined} />
     </div>
   );
 }

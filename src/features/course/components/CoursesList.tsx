@@ -6,8 +6,16 @@ import CourseCard from './CourseCard';
 import { isCourseCategory } from '../types/type';
 import { useEffect } from 'react';
 import StatusMessage from '@/src/shared/components/StatusMessage';
+import type { Course, CourseFilters } from '../types/type';
+import type { PaginatedResponse } from '@/src/shared/types/type';
 
-const CoursesList = () => {
+const CoursesList = ({
+  initialPage,
+  initialFilters,
+}: {
+  initialPage?: PaginatedResponse<Course> | null;
+  initialFilters?: CourseFilters;
+}) => {
   const searchParams = useSearchParams();
 
   const rawCategory = searchParams.get('category');
@@ -26,10 +34,12 @@ const CoursesList = () => {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
-  } = usePaginatedCoursesQuery({
-    category,
-    keyword,
-  });
+  } = usePaginatedCoursesQuery(
+    { category, keyword },
+    category === initialFilters?.category && keyword === initialFilters?.keyword
+      ? (initialPage ?? undefined)
+      : undefined
+  );
 
   const courses = data?.pages.flatMap((page) => page.items) ?? [];
   const total = data?.pages[0]?.total ?? 0;
