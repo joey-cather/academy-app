@@ -11,12 +11,6 @@ const geistSans = localFont({
   weight: '100 900',
 });
 
-const geistMono = localFont({
-  src: './fonts/geist-mono-latin.woff2',
-  variable: '--font-geist-mono',
-  weight: '100 900',
-});
-
 export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL ?? 'https://academy-app-deploy.vercel.app'
@@ -44,7 +38,7 @@ export default function RootLayout({
   return (
     <html lang="ko-KR">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased font-sans bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100`}
+        className={`${geistSans.variable} antialiased font-sans bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100`}
       >
         <ReactQueryProvider>
           <NotificationProvider>

@@ -45,6 +45,14 @@ describe('강의 상세', () => {
       await screen.findByRole('heading', { name: course.title })
     ).toBeVisible();
     expect(screen.getByText(course.description)).toBeVisible();
+    expect(screen.getByRole('img', { name: course.title })).toHaveAttribute(
+      'loading',
+      'eager'
+    );
+    expect(screen.getByRole('img', { name: course.title })).toHaveAttribute(
+      'fetchpriority',
+      'high'
+    );
     expect(
       screen.getByRole('link', { name: /강좌 목록으로 돌아가기/ })
     ).toHaveAttribute('href', '/courses');

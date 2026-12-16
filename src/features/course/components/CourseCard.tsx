@@ -6,9 +6,10 @@ import Image from 'next/image';
 
 interface Props {
   course: Course;
+  isFirst?: boolean;
 }
 
-const CourseCard = ({ course }: Props) => {
+const CourseCard = ({ course, isFirst = false }: Props) => {
   return (
     <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800 hover:shadow-md transition">
       <Link href={`/courses/${course.id}`}>
@@ -19,6 +20,8 @@ const CourseCard = ({ course }: Props) => {
               alt={course.title}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              loading={isFirst ? 'eager' : 'lazy'}
+              fetchPriority={isFirst ? 'high' : 'auto'}
               className="object-cover"
             />
           </div>

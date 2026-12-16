@@ -58,6 +58,14 @@ describe('강의 목록과 검색', () => {
         `/courses/${course.id}`
       );
     }
+    expect(screen.getByRole('img', { name: courses[0].title })).toHaveAttribute(
+      'fetchpriority',
+      'high'
+    );
+    expect(screen.getByRole('img', { name: courses[1].title })).toHaveAttribute(
+      'loading',
+      'lazy'
+    );
   });
 
   it('URL의 검색어를 복원하고 영문 대소문자를 구분하지 않는다', async () => {
