@@ -187,6 +187,10 @@ describe('Header 인증 상태', () => {
 
   it('비로그인 사용자는 안내를 확인한 뒤 로그인 화면으로 이동한다', () => {
     renderHeader();
+    expect(screen.getByRole('link', { name: '바둑' })).toHaveAttribute(
+      'href',
+      '/baduk'
+    );
     fireEvent.click(screen.getByRole('button', { name: '대시보드' }));
 
     expect(mockNotify).toHaveBeenCalledWith(

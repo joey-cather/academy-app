@@ -38,3 +38,8 @@ body {
   background: var(--background);
   color: var(--foreground);
 }
+/* jgoboard writes a fixed canvas height; keep its aspect ratio on narrow screens. */
+.baduk-board canvas {
+  max-width: 100%;
+  height: auto !important;
+}

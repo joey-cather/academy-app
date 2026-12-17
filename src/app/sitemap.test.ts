@@ -18,11 +18,12 @@ it('목업 강좌와 공개 페이지만 사이트맵에 포함한다', async ()
   expect(urls).toContain('https://academy-app-deploy.vercel.app');
   expect(urls).toContain('https://academy-app-deploy.vercel.app/courses');
   expect(urls).toContain('https://academy-app-deploy.vercel.app/instructors');
+  expect(urls).toContain('https://academy-app-deploy.vercel.app/baduk');
   expect(urls).toContain('https://academy-app-deploy.vercel.app/contact');
   expect(urls).toContain(
     `https://academy-app-deploy.vercel.app/courses/${courses[0].id}`
   );
-  expect(urls).toHaveLength(courses.length + 4);
+  expect(urls).toHaveLength(courses.length + 5);
   expect(urls.some((url) => url.includes('/dashboard'))).toBe(false);
   expect(urls.some((url) => url.includes('/login'))).toBe(false);
   expect(fetch).not.toHaveBeenCalled();
@@ -47,7 +48,7 @@ it('실제 API 강좌 목록을 끝 페이지까지 조회한다', async () => {
   expect(entries.map((entry) => entry.url)).toContain(
     'https://academy-app-deploy.vercel.app/courses/2'
   );
-  expect(entries).toHaveLength(6);
+  expect(entries).toHaveLength(7);
 });
 
 it('API가 HTML을 반환하면 존재가 확인되지 않은 강좌를 제외한다', async () => {
@@ -64,5 +65,5 @@ it('API가 HTML을 반환하면 존재가 확인되지 않은 강좌를 제외�
 
   const entries = await sitemap();
 
-  expect(entries).toHaveLength(4);
+  expect(entries).toHaveLength(5);
 });
