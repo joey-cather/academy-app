@@ -12,6 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/courses` },
     { url: `${siteUrl}/instructors` },
     { url: `${siteUrl}/baduk` },
+    { url: `${siteUrl}/sudoku` },
     { url: `${siteUrl}/contact` },
     ...courses.map((course) => ({
       url: `${siteUrl}/courses/${course.id}`,

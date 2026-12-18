@@ -191,6 +191,10 @@ describe('Header 인증 상태', () => {
       'href',
       '/baduk'
     );
+    expect(screen.getByRole('link', { name: '스도쿠' })).toHaveAttribute(
+      'href',
+      '/sudoku'
+    );
     fireEvent.click(screen.getByRole('button', { name: '대시보드' }));
 
     expect(mockNotify).toHaveBeenCalledWith(
