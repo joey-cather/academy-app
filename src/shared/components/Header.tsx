@@ -114,6 +114,12 @@ const Header = () => {
             >
               스도쿠
             </Link>
+            <Link
+              href="/notices"
+              className="hover:text-zinc-900 hover:scale-105 dark:hover:text-white"
+            >
+              공지사항
+            </Link>
             <button
               onClick={handleClickDashboard}
               className="hover:text-zinc-900 hover:scale-105 cursor-pointer dark:hover:text-white"

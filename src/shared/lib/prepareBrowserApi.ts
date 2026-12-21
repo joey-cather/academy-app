@@ -9,7 +9,17 @@ export function prepareBrowserApi() {
     try {
       if (process.env.NEXT_PUBLIC_ENABLE_MSW === 'true') {
         const { worker } = await import('../../mocks/browser');
-        await worker.start();
+        await worker.start({
+          onUnhandledRequest(request, print) {
+            const url = new URL(request.url);
+            if (
+              url.origin !== window.location.origin ||
+              url.pathname !== '/api/push-demo'
+            ) {
+              print.warning();
+            }
+          },
+        });
       }
     } finally {
       restoreAuthSession();
