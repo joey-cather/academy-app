@@ -8,8 +8,13 @@ const worker = `${scope}sw.js`;
 
 async function request(options?: RequestInit) {
   const response = await fetch(api, options);
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.message);
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data) {
+    throw new Error(
+      data?.message ??
+        `알림 서버 응답을 확인해 주세요 (HTTP ${response.status}).`
+    );
+  }
   return data;
 }
 
@@ -132,6 +137,12 @@ export default function PushSubscriptionControl() {
           return;
         }
         const { publicKey } = await request();
+        if (
+          typeof publicKey !== 'string' ||
+          !/^[A-Za-z0-9_-]{87}$/.test(publicKey)
+        ) {
+          throw new Error('서버의 VAPID 공개 키 형식을 확인해 주세요.');
+        }
         const key = Uint8Array.from(
           atob(publicKey.replace(/-/g, '+').replace(/_/g, '/')),
           (char) => char.charCodeAt(0)

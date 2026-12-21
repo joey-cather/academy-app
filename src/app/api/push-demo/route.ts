@@ -60,6 +60,21 @@ export function GET() {
 }
 
 export async function POST(request: Request) {
+  try {
+    return await handlePushRequest(request);
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException | null)?.code;
+    if (code === 'EROFS' || code === 'EACCES' || code === 'EPERM') {
+      return fail(
+        '배포 서버에 공지와 구독을 저장할 수 없어요. 쓰기 가능한 저장소를 연결해 주세요.',
+        503
+      );
+    }
+    throw error;
+  }
+}
+
+async function handlePushRequest(request: Request) {
   const publicKey = applicationServerKey();
   const privateKey = process.env.VAPID_PRIVATE_KEY;
   const subject = process.env.VAPID_SUBJECT;

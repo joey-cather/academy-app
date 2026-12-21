@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import type { Notice, Subscription } from '@/src/features/notices/store';
+import {
+  updatePushState,
+  type Notice,
+  type Subscription,
+} from '@/src/features/notices/store';
 import { POST } from './route';
 
 const { state, send } = vi.hoisted(() => ({
@@ -9,10 +13,10 @@ const { state, send } = vi.hoisted(() => ({
 
 vi.mock('web-push', () => ({ sendNotification: send }));
 vi.mock('@/src/features/notices/store', () => ({
-  updatePushState: (update: (value: typeof state) => void) => {
+  updatePushState: vi.fn((update: (value: typeof state) => void) => {
     update(state);
     return state;
-  },
+  }),
 }));
 
 beforeEach(() => {
@@ -79,5 +83,17 @@ test('rejects publication without the administrator test key', async () => {
   );
   expect(response.status).toBe(403);
   expect(state.notices).toHaveLength(0);
+  expect(send).not.toHaveBeenCalled();
+});
+
+test('returns a storage error when the deployed filesystem is read-only', async () => {
+  vi.mocked(updatePushState).mockImplementationOnce(() => {
+    throw Object.assign(new Error('Read-only filesystem'), { code: 'EROFS' });
+  });
+  const response = await call({ kind: 'publish', title: '공지', body: '본문' });
+  expect(response.status).toBe(503);
+  expect(await response.json()).toMatchObject({
+    message: expect.stringContaining('저장소'),
+  });
   expect(send).not.toHaveBeenCalled();
 });

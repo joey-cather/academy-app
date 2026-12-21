@@ -31,8 +31,13 @@ export default function NoticeAdminPage() {
           body: values.get('body'),
         }),
       });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.message);
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result) {
+        throw new Error(
+          result?.message ??
+            `공지 발송 서버 응답을 확인해 주세요 (HTTP ${response.status}).`
+        );
+      }
 
       setMessage(
         `공지 등록 완료 · 푸시 서비스 접수 ${result.accepted}대 · 실패 ${result.failed}대`
