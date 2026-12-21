@@ -8,26 +8,92 @@ vi.mock('../components/Header', () => ({
   default: () => <header>Navigation</header>,
 }));
 
-test('opens the existing home after the visitor enters', async () => {
+function openHome() {
   vi.mocked(usePathname).mockReturnValue('/');
-  render(
+  return render(
     <AppLayout>
       <h1>Existing home</h1>
     </AppLayout>
   );
+}
 
+async function enterPin(pin: string) {
+  await waitFor(() => expect(screen.getByLabelText('6자리 PIN')).toBeEnabled());
+  fireEvent.change(screen.getByLabelText('6자리 PIN'), {
+    target: { value: pin },
+  });
+  fireEvent.click(screen.getByRole('button', { name: '확인' }));
+}
+
+async function enterPattern(points: number[]) {
+  fireEvent.click(screen.getByRole('button', { name: '점 연결' }));
+  await waitFor(() =>
+    expect(screen.getByRole('button', { name: '점 1' })).toBeEnabled()
+  );
+  for (const point of points) {
+    fireEvent.click(screen.getByRole('button', { name: `점 ${point}` }));
+  }
+  fireEvent.click(screen.getByRole('button', { name: '확인' }));
+}
+
+test('opens the existing home after a valid PIN', async () => {
+  openHome();
   expect(
     screen.getByRole('heading', { name: '학원 관리 시스템' })
   ).toBeVisible();
   expect(screen.queryByRole('heading', { name: 'Existing home' })).toBeNull();
   expect(screen.queryByRole('banner')).toBeNull();
 
-  fireEvent.click(screen.getByRole('button', { name: '메인으로 이동' }));
+  await enterPin('123456');
 
-  expect(screen.getByRole('heading', { name: 'Existing home' })).toBeVisible();
+  expect(
+    await screen.findByRole('heading', { name: 'Existing home' })
+  ).toBeVisible();
   expect(screen.getByRole('banner')).toBeVisible();
-  expect(screen.queryByRole('button', { name: '메인으로 이동' })).toBeNull();
   await waitFor(() => expect(screen.getByRole('main')).toHaveFocus());
+});
+
+test('opens the existing home after a valid pattern', async () => {
+  openHome();
+  await enterPattern([1, 2, 5, 8]);
+  expect(
+    await screen.findByRole('heading', { name: 'Existing home' })
+  ).toBeVisible();
+});
+
+test('shares five failed attempts, keeps the lock after remount, and expires after ten minutes', async () => {
+  const time = vi.spyOn(Date, 'now').mockReturnValue(1_000_000);
+  try {
+    const { unmount } = openHome();
+    for (let attempt = 1; attempt <= 4; attempt++) {
+      await enterPin('000000');
+      expect(
+        await screen.findByText(new RegExp(`${attempt}/5회 실패`))
+      ).toBeVisible();
+    }
+
+    await enterPattern([1, 2, 3, 6]);
+    expect(
+      await screen.findByText('5회 실패하여 10분 동안 잠겼어요.')
+    ).toBeVisible();
+    expect(screen.getByRole('button', { name: '점 1' })).toBeDisabled();
+    unmount();
+
+    const next = openHome();
+    await screen.findByText('5회 실패하여 10분 동안 잠겼어요.');
+    expect(screen.getByLabelText('6자리 PIN')).toBeDisabled();
+    next.unmount();
+
+    time.mockReturnValue(1_600_000);
+    openHome();
+    await waitFor(() =>
+      expect(screen.getByLabelText('6자리 PIN')).toBeEnabled()
+    );
+    await enterPin('000000');
+    expect(await screen.findByText(/1\/5회 실패/)).toBeVisible();
+  } finally {
+    time.mockRestore();
+  }
 });
 
 test('keeps direct links accessible without an introduction', () => {
@@ -39,5 +105,5 @@ test('keeps direct links accessible without an introduction', () => {
   );
 
   expect(screen.getByRole('heading', { name: 'Courses' })).toBeVisible();
-  expect(screen.queryByRole('button', { name: '메인으로 이동' })).toBeNull();
+  expect(screen.queryByLabelText('6자리 PIN')).toBeNull();
 });

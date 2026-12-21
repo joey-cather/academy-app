@@ -10,8 +10,19 @@
   min-height: 100svh;
   place-items: center;
   overflow: clip;
-  padding: 2rem 1.25rem;
-  background: var(--background);
+  padding: 2.5rem 1.125rem max(7rem, calc(env(safe-area-inset-bottom) + 6rem));
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      color-mix(in srgb, #5d9ff3 13%, transparent),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse at 50% 110%,
+      color-mix(in srgb, #6eb8ff 25%, transparent),
+      transparent 63%
+    ),
+    var(--background);
   color: var(--foreground);
   text-align: center;
 }
@@ -19,8 +30,8 @@
 .content {
   display: grid;
   justify-items: center;
-  gap: 1rem;
-  max-width: 30rem;
+  width: min(100%, 25rem);
+  gap: 1.25rem;
 }
 
 .logo {
@@ -29,7 +40,6 @@
   display: grid;
   width: var(--logo-tile-size);
   height: var(--logo-tile-size);
-  margin-bottom: 1rem;
   place-items: center;
 }
 
@@ -64,44 +74,43 @@
   height: auto;
 }
 
-.content h1 {
-  font-size: clamp(1.875rem, 6vw, 3rem);
-  font-weight: 800;
-  line-height: 1.2;
+.heading {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+}
+
+.heading h1 {
+  font-size: clamp(1.6rem, 5.5vw, 2.25rem);
+  font-weight: 750;
+  letter-spacing: -0.055em;
+  line-height: 1.15;
   word-break: keep-all;
 }
 
-.content p {
-  max-width: 25rem;
-  font-size: clamp(1rem, 2.5vw, 1.125rem);
-  line-height: 1.65;
+.heading p {
+  color: color-mix(in srgb, var(--foreground) 72%, var(--background));
+  font-size: 0.875rem;
+  line-height: 1.5;
   word-break: keep-all;
 }
 
-.content button {
-  min-height: 3rem;
-  margin-top: 0.5rem;
-  padding: 0.75rem 1.5rem;
-  border-radius: 0.75rem;
-  background: #0759b2;
-  color: #fff;
-  font-weight: 700;
+.demo {
+  font-size: 0.75rem;
+}
+
+.demo summary {
   cursor: pointer;
 }
 
-.content button:hover {
-  background: #064b95;
-}
-
-.content button:focus-visible {
-  outline: 3px solid currentColor;
-  outline-color: var(--foreground);
-  outline-offset: 4px;
+.demo p {
+  margin-top: 0.4rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .splash {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   inset: 0;
   display: grid;
   place-items: center;
@@ -179,8 +188,8 @@
     --logo-corner: 30px;
   }
 
-  .logo {
-    margin-bottom: 0.5rem;
+  .content {
+    gap: 1rem;
   }
 }
 
