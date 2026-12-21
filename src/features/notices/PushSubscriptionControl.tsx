@@ -96,6 +96,7 @@ export default function PushSubscriptionControl() {
         icon: '/push-icon-192.png',
         data: { path: '/notices' },
       });
+      await navigator.setAppBadge?.(1).catch(() => {});
       setMessage('테스트 알림을 표시했어요.');
     } catch (error) {
       setMessage(

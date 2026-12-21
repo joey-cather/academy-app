@@ -3,11 +3,14 @@ self.addEventListener('push', (event) => {
   if (!event.data) return;
   const { title, body, path } = event.data.json();
   event.waitUntil(
-    self.registration.showNotification(title, {
-      body,
-      icon: '/push-icon-192.png',
-      data: { path },
-    })
+    Promise.all([
+      self.registration.showNotification(title, {
+        body,
+        icon: '/push-icon-192.png',
+        data: { path },
+      }),
+      self.navigator.setAppBadge?.(1).catch(() => {}),
+    ])
   );
 });
 
@@ -19,6 +22,9 @@ self.addEventListener('notificationclick', (event) => {
       ? path
       : '/notices';
   event.waitUntil(
-    self.clients.openWindow(new URL(target, self.location.origin).href)
+    Promise.all([
+      self.clients.openWindow(new URL(target, self.location.origin).href),
+      self.navigator.clearAppBadge?.().catch(() => {}),
+    ])
   );
 });
