@@ -22,7 +22,6 @@ async function enterPin(pin: string) {
   fireEvent.change(screen.getByLabelText('6자리 PIN'), {
     target: { value: pin },
   });
-  fireEvent.click(screen.getByRole('button', { name: '확인' }));
 }
 
 async function enterPattern(points: number[]) {
@@ -43,6 +42,10 @@ test('opens the existing home after a valid PIN', async () => {
   ).toBeVisible();
   expect(screen.queryByRole('heading', { name: 'Existing home' })).toBeNull();
   expect(screen.queryByRole('banner')).toBeNull();
+
+  await enterPin('12345');
+  expect(screen.getByLabelText('6자리 PIN')).toBeEnabled();
+  expect(screen.getByLabelText('6자리 PIN')).toHaveValue('12345');
 
   await enterPin('123456');
 

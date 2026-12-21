@@ -127,39 +127,31 @@ export default function IntroUnlock({ children, disabled, onAttempt }: Props) {
           {method === 'pin' ? '6자리 PIN 입력' : '점 4개 이상 연결'}
         </h2>
         {method === 'pin' ? (
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (pin.length === 6) submit(pin);
-            }}
-          >
-            <label className={styles.pinField}>
-              <span className={styles.pinSlots} aria-hidden="true">
-                {Array.from({ length: 6 }, (_, index) => (
-                  <span
-                    key={index}
-                    data-filled={index < pin.length}
-                    data-current={index === pin.length}
-                  />
-                ))}
-              </span>
-              <input
-                type="password"
-                inputMode="numeric"
-                autoComplete="off"
-                aria-label="6자리 PIN"
-                maxLength={6}
-                value={pin}
-                disabled={disabled}
-                onChange={(event) =>
-                  setPin(event.target.value.replace(/[^0-9]/g, ''))
-                }
-              />
-            </label>
-            <button type="submit" disabled={disabled || pin.length !== 6}>
-              확인
-            </button>
-          </form>
+          <label className={styles.pinField}>
+            <span className={styles.pinSlots} aria-hidden="true">
+              {Array.from({ length: 6 }, (_, index) => (
+                <span
+                  key={index}
+                  data-filled={index < pin.length}
+                  data-current={index === pin.length}
+                />
+              ))}
+            </span>
+            <input
+              type="password"
+              inputMode="numeric"
+              autoComplete="off"
+              aria-label="6자리 PIN"
+              maxLength={6}
+              value={pin}
+              disabled={disabled}
+              onChange={(event) => {
+                const value = event.currentTarget.value.replace(/[^0-9]/g, '');
+                if (value.length === 6) submit(value);
+                else setPin(value);
+              }}
+            />
+          </label>
         ) : (
           <>
             <div

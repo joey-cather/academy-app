@@ -22,12 +22,6 @@
   letter-spacing: -0.025em;
 }
 
-.panel form {
-  display: grid;
-  width: 100%;
-  gap: 0.85rem;
-}
-
 .pinField {
   position: relative;
   display: block;
@@ -76,7 +70,6 @@
   box-shadow: 0 0 0 3px rgb(32 138 239 / 20%);
 }
 
-.panel form button,
 .patternActions button {
   min-height: 2.875rem;
   padding-inline: 1rem;
@@ -88,7 +81,6 @@
   cursor: pointer;
 }
 
-.panel form button:disabled,
 .patternActions button:disabled {
   background: color-mix(in srgb, var(--accent) 16%, var(--background));
   color: color-mix(in srgb, var(--foreground) 64%, var(--background));
@@ -246,16 +238,11 @@
     border-radius: 1.25rem;
   }
 
-  .panel form {
-    gap: 0.65rem;
-  }
-
   .pinSlots span {
     min-height: 2.5rem;
     border-radius: 0.625rem;
   }
 
-  .panel form button,
   .patternActions button {
     min-height: 2.75rem;
   }
