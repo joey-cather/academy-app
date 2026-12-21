@@ -1,5 +1,8 @@
 'use client';
-import type { ReactNode } from 'react';
+
+import { usePathname } from 'next/navigation';
+import { useRef, useState, type ReactNode } from 'react';
+import HomeIntro from '../../features/home/components/HomeIntro';
 import Header from '../components/Header';
 
 type Props = {
@@ -7,11 +10,26 @@ type Props = {
 };
 
 const AppLayout = ({ children }: Props) => {
+  const pathname = usePathname();
+  const [hasEntered, setHasEntered] = useState(false);
+  const main = useRef<HTMLElement>(null);
+  const showIntro = pathname === '/' && !hasEntered;
+
+  function enterHome() {
+    setHasEntered(true);
+    requestAnimationFrame(() => main.current?.focus());
+  }
+
   return (
-    <div className="flex flex-col">
-      <Header />
-      <main className="flex-1">{children}</main>
-    </div>
+    <>
+      {showIntro && <HomeIntro onEnter={enterHome} />}
+      <div hidden={showIntro} className={showIntro ? undefined : 'flex flex-col'}>
+        <Header />
+        <main ref={main} tabIndex={-1} className="flex-1">
+          {children}
+        </main>
+      </div>
+    </>
   );
 };
 
