@@ -120,6 +120,12 @@ const Header = () => {
             >
               공지사항
             </Link>
+            <Link
+              href="/hand-drawing"
+              className="hover:text-zinc-900 hover:scale-105 dark:hover:text-white"
+            >
+              손으로 그리기
+            </Link>
             <button
               onClick={handleClickDashboard}
               className="hover:text-zinc-900 hover:scale-105 cursor-pointer dark:hover:text-white"
