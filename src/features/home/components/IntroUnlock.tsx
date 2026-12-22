@@ -1,4 +1,5 @@
 import { useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { runViewTransition } from '@/src/shared/lib/runViewTransition';
 import type { UnlockMethod } from '../api/introUnlock';
 import styles from './IntroUnlock.module.css';
 
@@ -69,10 +70,16 @@ export default function IntroUnlock({ children, disabled, onAttempt }: Props) {
   }
 
   function selectMethod(next: UnlockMethod) {
-    setMethod(next);
-    setPin('');
-    setPoints([]);
-    setFeedback('');
+    if (method === next) return;
+
+    runViewTransition('unlock-method', () => {
+      gesture.current = null;
+      setMethod(next);
+      setPin('');
+      setPoints([]);
+      setCursor(null);
+      setFeedback('');
+    });
   }
 
   function track(event: PointerEvent<HTMLDivElement>) {

@@ -74,6 +74,50 @@ test('opens the existing home after a valid pattern', async () => {
   ).toBeVisible();
 });
 
+test('uses separate view transitions for the unlock method and the home screen', async () => {
+  const root = document.documentElement;
+  const transitionKinds: (string | undefined)[] = [];
+  const original = Object.getOwnPropertyDescriptor(
+    document,
+    'startViewTransition'
+  );
+  Object.defineProperty(document, 'startViewTransition', {
+    configurable: true,
+    value: (update: ViewTransitionUpdateCallback) => {
+      transitionKinds.push(root.dataset.academyTransition);
+      const updateDone = Promise.resolve().then(update);
+      return { ready: updateDone, finished: updateDone };
+    },
+  });
+
+  try {
+    openHome();
+    fireEvent.click(screen.getByRole('button', { name: '점 연결' }));
+    expect(
+      await screen.findByRole('group', { name: '패턴 점 9개' })
+    ).toBeVisible();
+
+    fireEvent.click(screen.getByRole('button', { name: 'PIN' }));
+    await enterPin('123456');
+    expect(
+      await screen.findByRole('heading', { name: 'Existing home' })
+    ).toBeVisible();
+    expect(transitionKinds).toEqual([
+      'unlock-method',
+      'unlock-method',
+      'unlock-home',
+    ]);
+    await waitFor(() =>
+      expect(root).not.toHaveAttribute('data-academy-transition')
+    );
+  } finally {
+    if (original)
+      Object.defineProperty(document, 'startViewTransition', original);
+    else Reflect.deleteProperty(document, 'startViewTransition');
+    delete root.dataset.academyTransition;
+  }
+});
+
 test('shares five failed attempts, keeps the lock after remount, and expires after ten minutes', async () => {
   const time = vi.spyOn(Date, 'now').mockReturnValue(1_000_000);
   try {

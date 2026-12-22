@@ -43,3 +43,39 @@ body {
   max-width: 100%;
   height: auto !important;
 }
+
+html[data-academy-transition='unlock-home']::view-transition-old(root) {
+  animation: 240ms ease-out both academy-view-out;
+}
+
+html[data-academy-transition='unlock-home']::view-transition-new(root) {
+  animation: 240ms ease-out both academy-view-in;
+}
+
+html[data-academy-transition='unlock-method']::view-transition-old(root) {
+  animation: none;
+  opacity: 0;
+}
+
+html[data-academy-transition='unlock-method']::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-group(academy-unlock-panel),
+::view-transition-old(academy-unlock-panel),
+::view-transition-new(academy-unlock-panel) {
+  animation-duration: 180ms;
+  animation-timing-function: ease-out;
+}
+
+@keyframes academy-view-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes academy-view-in {
+  from {
+    opacity: 0;
+  }
+}

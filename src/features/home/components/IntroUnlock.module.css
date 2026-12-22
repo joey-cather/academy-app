@@ -16,6 +16,10 @@
   box-shadow: 0 14px 45px -28px rgb(18 49 95 / 46%);
 }
 
+:global(html[data-academy-transition='unlock-method']) .panel {
+  view-transition-name: academy-unlock-panel;
+}
+
 .panel h2 {
   font-size: 1rem;
   font-weight: 700;
