@@ -2,9 +2,11 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { preload } from 'react-dom';
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type FormEvent,
@@ -12,9 +14,9 @@ import {
 import type { Artwork } from './exhibition';
 import GalleryScene, { Avatar } from './GalleryScene';
 import {
-  doorwayY,
-  galleryAt,
-  galleryRooms,
+  artworkPositions,
+  corridorWidth,
+  doors,
   nearbyArtwork,
   positionStyle,
   roomSize,
@@ -43,16 +45,29 @@ const pad = [
 function ArtworkImage({
   artwork,
   decorative = false,
+  eager = false,
 }: {
   artwork: Artwork;
   decorative?: boolean;
+  eager?: boolean;
 }) {
+  const [failed, setFailed] = useState(false);
+  // Next Image reassigns src when its error handler changes.
+  const handleError = useCallback(() => setFailed(true), []);
+  if (failed) {
+    return decorative ? null : (
+      <p className={styles.imageUnavailable}>이미지를 불러오지 못했어요.</p>
+    );
+  }
+
   return (
     <Image
       src={artwork.image}
       alt={decorative ? '' : artwork.title}
       fill
       unoptimized
+      loading={eager ? 'eager' : 'lazy'}
+      onError={handleError}
       className={styles.image}
     />
   );
@@ -61,7 +76,7 @@ function ArtworkImage({
 const mobilePortrait = '(pointer: coarse) and (orientation: portrait)';
 
 export default function GalleryRoom({ exitHref = '/' }: { exitHref?: string }) {
-  const { getPosition, position, direction, walking, press, release, stop } =
+  const { getLocation, location, direction, walking, press, release, stop } =
     useGalleryWalk();
   const [active, setActive] = useState<Artwork | null>(null);
   const [chat, setChat] = useState(false);
@@ -74,8 +89,25 @@ export default function GalleryRoom({ exitHref = '/' }: { exitHref?: string }) {
   const viewport = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const transcript = useRef<HTMLDivElement>(null);
-  const nearby = nearbyArtwork(position);
-  const currentRoom = galleryAt(position);
+  const { exhibition, position } = location;
+  const nearby = nearbyArtwork(location);
+  const sceneWidth = exhibition ? roomSize.width : corridorWidth;
+  const scale = sceneWidth / roomSize.width;
+  const exhibits = exhibition ? artworkPositions(exhibition) : [];
+  const approaching = exhibition
+    ? undefined
+    : doors.find(
+        ({ x, north }) =>
+          Math.abs(x - position.x) <= 130 &&
+          (north ? position.y <= 320 : position.y > 320)
+      )?.exhibition;
+
+  useEffect(() => {
+    if (!approaching) return;
+    approaching.artworks.forEach(({ image }) =>
+      preload(image, { as: 'image' })
+    );
+  }, [approaching]);
 
   useEffect(() => {
     const element = dialog.current;
@@ -91,27 +123,32 @@ export default function GalleryRoom({ exitHref = '/' }: { exitHref?: string }) {
     const scroller = viewport.current;
     const stage = room.current;
     if (!scroller || !stage || !scroller.clientWidth) return;
-    const x = (getPosition().x / roomSize.width) * stage.clientWidth;
-    const margin = Math.min(100, scroller.clientWidth / 4);
-    if (x < scroller.scrollLeft + margin) scroller.scrollLeft = x - margin;
-    if (x > scroller.scrollLeft + scroller.clientWidth - margin) {
-      scroller.scrollLeft = x - scroller.clientWidth + margin;
-    }
-  }, [getPosition]);
+    const current = getLocation();
+    const width = current.exhibition ? roomSize.width : corridorWidth;
+    const x = (current.position.x / width) * stage.clientWidth;
+    const left = Math.round(
+      Math.max(
+        0,
+        Math.min(
+          x - scroller.clientWidth / 2,
+          scroller.scrollWidth - scroller.clientWidth
+        )
+      )
+    );
+    if (scroller.scrollLeft !== left) scroller.scrollLeft = left;
+  }, [getLocation]);
 
   useEffect(() => {
     const scroller = viewport.current;
-    if (!scroller) return;
-    scroller.scrollLeft = (scroller.scrollWidth - scroller.clientWidth) / 2;
-    if (typeof ResizeObserver === 'undefined') return;
+    if (!scroller || typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(followPlayer);
     observer.observe(scroller);
     return () => observer.disconnect();
   }, [followPlayer]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     followPlayer();
-  }, [followPlayer, position.x]);
+  }, [followPlayer, position.x, exhibition]);
 
   useEffect(() => {
     const portrait = window.matchMedia(mobilePortrait);
@@ -167,7 +204,7 @@ export default function GalleryRoom({ exitHref = '/' }: { exitHref?: string }) {
             target.closest('button, a, summary'))
         )
           return;
-        const artwork = nearbyArtwork(getPosition());
+        const artwork = nearbyArtwork(getLocation());
         if (artwork) {
           event.preventDefault();
           visit(artwork);
@@ -199,7 +236,7 @@ export default function GalleryRoom({ exitHref = '/' }: { exitHref?: string }) {
       window.removeEventListener('blur', stop);
       document.removeEventListener('visibilitychange', visibilityChange);
     };
-  }, [active, getPosition, press, release, stop, visit]);
+  }, [active, getLocation, press, release, stop, visit]);
 
   function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -236,63 +273,80 @@ export default function GalleryRoom({ exitHref = '/' }: { exitHref?: string }) {
         </svg>
         <p>휴대폰을 가로로 돌려주세요</p>
       </div>
-      <div ref={viewport} className={styles.viewport}>
-        <div
-          ref={room}
-          className={styles.room}
-          role="group"
-          aria-label="전시장. 방향키로 이동하고 작품 가까이에서 Enter로 감상"
-        >
-          <GalleryScene />
-          {galleryRooms.map(({ artwork, center, width }) => (
-            <div
-              key={artwork.id}
-              className={styles.frame}
-              style={{
-                ...positionStyle({ x: center, y: 47 }),
-                width: `${(width / roomSize.width) * 82}%`,
-              }}
-              data-nearby={nearby?.id === artwork.id}
-            >
-              <span className={styles.frameImage}>
-                <ArtworkImage artwork={artwork} decorative />
-              </span>
-              <span className={styles.frameTitle}>{artwork.title}</span>
-            </div>
-          ))}
-          {galleryRooms.map(({ name, center }) => (
-            <span
-              key={name}
-              className={styles.roomSign}
-              style={positionStyle({ x: center, y: doorwayY - 20 })}
-              aria-hidden="true"
-            >
-              {name}
-            </span>
-          ))}
-          {galleryRooms.map(({ artwork, center }, index) => (
-            <span
-              key={artwork.visitor}
-              className={styles.visitor}
-              style={positionStyle({
-                x: center + (index % 2 === 0 ? 44 : -57),
-                y: 199 + (index % 2) * 24,
-              })}
-              aria-hidden="true"
-            >
-              <Avatar color={artwork.visitorColor} direction="north" />
-              <span className={styles.name}>{artwork.visitor}</span>
-            </span>
-          ))}
-          <span
-            className={styles.player}
-            style={positionStyle(position)}
-            aria-hidden="true"
+      <div className={styles.scene}>
+        <div ref={viewport} className={styles.viewport}>
+          <div
+            ref={room}
+            className={styles.room}
+            style={{
+              width: `${100 * scale}%`,
+              minWidth: 650 * scale,
+              aspectRatio: `${sceneWidth} / ${roomSize.height}`,
+            }}
+            role="group"
+            aria-label="전시장. 방향키로 이동하고 작품 가까이에서 Enter로 감상"
           >
-            <Avatar color="#7b4b8e" direction={direction} walking={walking} />
-            <span className={styles.name}>나</span>
-          </span>
+            <GalleryScene width={sceneWidth} exhibition={exhibition} />
+            {exhibits.map(({ artwork, x }) => (
+              <div
+                key={artwork.id}
+                className={styles.frame}
+                style={positionStyle({ x, y: 47 })}
+                data-nearby={nearby?.id === artwork.id}
+              >
+                <span className={styles.frameImage}>
+                  <ArtworkImage artwork={artwork} decorative eager />
+                </span>
+                <span className={styles.frameTitle}>{artwork.title}</span>
+              </div>
+            ))}
+            {exhibition ? (
+              <span
+                className={styles.roomSign}
+                style={positionStyle({ x: sceneWidth / 2, y: 445 })}
+              >
+                ↓ 복도
+              </span>
+            ) : (
+              doors.map(({ exhibition: room, x, north }) => (
+                <span
+                  key={room.id}
+                  className={styles.roomSign}
+                  style={positionStyle({ x, y: north ? 193 : 433 }, sceneWidth)}
+                >
+                  {north ? '↑' : '↓'} {room.name}
+                </span>
+              ))
+            )}
+            {exhibits.map(({ artwork, x }, index) => (
+              <span
+                key={artwork.id}
+                className={styles.visitor}
+                style={positionStyle({
+                  x: x + (index % 2 === 0 ? 60 : -60),
+                  y: 204 + (index % 2) * 24,
+                })}
+                aria-hidden="true"
+              >
+                <Avatar color={artwork.visitorColor} direction="north" />
+                <span className={styles.name}>{artwork.visitor}</span>
+              </span>
+            ))}
+            <span
+              className={styles.player}
+              style={positionStyle(position, sceneWidth)}
+              aria-hidden="true"
+            >
+              <Avatar color="#7b4b8e" direction={direction} walking={walking} />
+              <span className={styles.name}>나</span>
+            </span>
+          </div>
         </div>
+        <div
+          key={exhibition?.id ?? 'corridor'}
+          className={styles.sceneFade}
+          aria-hidden="true"
+        />
       </div>
 
       <div className={styles.roomActions}>
@@ -334,12 +388,14 @@ export default function GalleryRoom({ exitHref = '/' }: { exitHref?: string }) {
         <div className={styles.roomHint}>
           <div className={styles.roomStatus}>
             <p role="status" className={styles.roomName}>
-              {currentRoom?.name ?? '공용 복도'}
+              {exhibition?.name ?? '공용 복도'}
             </p>
             <p className={styles.hint}>
               {nearby
                 ? `${nearby.title} · Enter로 감상`
-                : '방향키 또는 WASD로 이동하세요.'}
+                : exhibition
+                  ? '아래쪽 문으로 걸어가면 복도로 돌아가요.'
+                  : '작가 이름이 붙은 문으로 걸어가면 전시실에 들어가요.'}
             </p>
           </div>
           <button
@@ -355,19 +411,21 @@ export default function GalleryRoom({ exitHref = '/' }: { exitHref?: string }) {
         </div>
       </div>
 
-      <ul aria-label="전시실 안내" className={styles.artLinks}>
-        {galleryRooms.map(({ artwork, name }) => (
-          <li key={artwork.id} className={styles.artLink}>
-            <span className={styles.artThumb}>
-              <ArtworkImage artwork={artwork} decorative />
-            </span>
-            <span className={styles.artLinkLabel}>
-              <strong>{artwork.title}</strong>
-              <small>{name}</small>
-            </span>
-          </li>
-        ))}
-      </ul>
+      {exhibition && (
+        <ul aria-label="전시 작품" className={styles.artLinks}>
+          {exhibits.map(({ artwork }) => (
+            <li key={artwork.id} className={styles.artLink}>
+              <span className={styles.artThumb}>
+                <ArtworkImage artwork={artwork} decorative />
+              </span>
+              <span className={styles.artLinkLabel}>
+                <strong>{artwork.title}</strong>
+                <small>{artwork.year}</small>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
 
       <dialog
         ref={dialog}
@@ -493,7 +551,7 @@ export default function GalleryRoom({ exitHref = '/' }: { exitHref?: string }) {
             ) : (
               <section className={styles.artwork} aria-label="작품 감상">
                 <figure className={styles.artworkImage}>
-                  <ArtworkImage artwork={active} />
+                  <ArtworkImage key={active.id} artwork={active} eager />
                 </figure>
                 <p>{active.description}</p>
                 <footer className={styles.artworkActions}>

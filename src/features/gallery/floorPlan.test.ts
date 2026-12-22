@@ -1,35 +1,67 @@
 import { expect, test } from 'vitest';
 import {
-  canWalk,
-  doorwayY,
-  galleryAt,
-  galleryRooms,
+  artworkPositions,
+  artworkY,
+  corridorWidth,
+  doors,
+  lowerThreshold,
   nearbyArtwork,
+  roomSize,
+  upperThreshold,
   walkStep,
 } from './floorPlan';
 
-test('uses the room configuration for both labels and artwork positions', () => {
-  expect(galleryRooms).toHaveLength(3);
-  expect(galleryAt({ x: 450, y: 453 })).toBeNull();
+test('all five doors lead to their exhibitions and return to the same corridor door', () => {
+  expect(doors).toHaveLength(5);
+  expect(doors.at(-1)!.x).toBeLessThan(corridorWidth - 44);
 
-  for (const room of galleryRooms) {
-    const inside = { x: room.center, y: 174 };
-    expect(galleryAt(inside)?.name).toBe(room.name);
-    expect(nearbyArtwork(inside)).toBe(room.artwork);
-    expect(canWalk({ x: room.center, y: doorwayY + 6 })).toBe(true);
+  for (const { exhibition, x, north } of doors) {
+    const doorway = north ? upperThreshold : lowerThreshold;
+    const inward = north ? -12 : 12;
+    const room = walkStep(
+      { exhibition: null, position: { x, y: doorway - inward } },
+      0,
+      inward
+    );
+    expect(room.exhibition).toBe(exhibition);
+    expect(nearbyArtwork(room)).toBeUndefined();
+
+    const exit = walkStep(
+      {
+        exhibition,
+        position: { x: roomSize.width / 2, y: lowerThreshold - 12 },
+      },
+      0,
+      12
+    );
+    expect(exit.exhibition).toBeNull();
+    expect(exit.position.x).toBe(x);
+    expect(north ? exit.position.y > doorway : exit.position.y < doorway).toBe(
+      true
+    );
   }
 });
 
-test('allows a step through a doorway and blocks a step into its wall', () => {
-  const atDoor = { x: 450, y: 367 };
-  const atWall = { x: 390, y: 367 };
-  expect(walkStep(atDoor, 0, -12)).toEqual({ x: 450, y: 355 });
-  expect(walkStep(atWall, 0, -12)).toBe(atWall);
+test('each room has two or three individually reachable artworks', () => {
+  for (const { exhibition } of doors) {
+    const works = artworkPositions(exhibition);
+    expect(works.length).toBeGreaterThanOrEqual(2);
+    expect(works.length).toBeLessThanOrEqual(3);
+    for (const { artwork, x } of works) {
+      expect(nearbyArtwork({ exhibition, position: { x, y: artworkY } })).toBe(
+        artwork
+      );
+    }
+  }
 });
 
-test('blocks an interior partition and the outside gallery wall', () => {
-  const besidePartition = { x: 294, y: 230 };
-  expect(walkStep(besidePartition, 12, 0)).toBe(besidePartition);
-  const besideExterior = { x: 450, y: 158 };
-  expect(walkStep(besideExterior, 0, -12)).toBe(besideExterior);
+test('blocks the outside wall and does not switch rooms outside the doorway', () => {
+  const besideWall = { exhibition: null, position: { x: 90, y: 160 } };
+  expect(walkStep(besideWall, 0, -12)).toBe(besideWall);
+
+  const atThreshold = { exhibition: null, position: { x: 90, y: 176 } };
+  expect(walkStep(atThreshold, 0, -12)).toEqual({
+    exhibition: null,
+    position: { x: 90, y: 164 },
+  });
 });

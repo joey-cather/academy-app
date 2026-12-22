@@ -4,23 +4,51 @@
   min-width: 0;
 }
 
-.viewport {
+.scene {
+  position: relative;
   isolation: isolate;
-  overflow-x: auto;
+  overflow: hidden;
+  border-radius: 1.25rem;
+}
+
+.viewport {
+  overflow: hidden;
   border: 1px solid #314441;
   border-radius: 1.25rem;
   background: #172322;
-  scrollbar-color: #70867a #172322;
 }
 
 .room {
   position: relative;
-  width: 100%;
-  min-width: 650px;
-  aspect-ratio: 900 / 520;
   overflow: hidden;
   touch-action: manipulation;
   user-select: none;
+}
+
+.sceneFade {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: #172322;
+  opacity: 0;
+  pointer-events: none;
+  animation: museum-room-reveal 280ms ease-out;
+}
+
+@keyframes museum-room-reveal {
+  from {
+    opacity: 0.92;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sceneFade {
+    animation: none;
+  }
 }
 
 .map {
@@ -75,6 +103,13 @@
 
 .image {
   object-fit: contain;
+}
+
+.imageUnavailable {
+  display: grid;
+  height: 100%;
+  place-items: center;
+  padding: 0.75rem;
 }
 
 .visitor,
@@ -521,10 +556,14 @@
     background: #172322;
   }
 
-  .viewport {
+  .scene {
     position: absolute;
     inset: 0;
-    overflow: hidden;
+    border-radius: 0;
+  }
+
+  .viewport {
+    height: 100%;
     border: 0;
     border-radius: 0;
   }
@@ -650,7 +689,7 @@
 }
 
 @media (pointer: coarse) and (orientation: portrait) {
-  .gallery .viewport,
+  .gallery .scene,
   .gallery .roomActions {
     display: none;
   }

@@ -1,28 +1,35 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import {
-  doorwayY,
-  furniture,
-  galleryRooms,
-  partitions,
+  artworkPositions,
+  doors,
+  doorWidth,
+  roomBenches,
   roomSize,
-  walkable,
   type Direction,
+  type Exhibition,
 } from './floorPlan';
 import styles from './GalleryRoom.module.css';
 
 const tile = 22;
 const floorColors = ['#b7a385', '#bca98b', '#c3af91', '#c6b396'];
 
-function paintFloor(context: CanvasRenderingContext2D) {
+function paintFloor(
+  context: CanvasRenderingContext2D,
+  sceneWidth: number,
+  exhibition: Exhibition | null
+) {
   function rect(color: string, x: number, y: number, w: number, h: number) {
     context.fillStyle = color;
     context.fillRect(x, y, w, h);
   }
 
-  rect('#172322', 0, 0, roomSize.width, roomSize.height);
-  const { x, y, width, height } = walkable;
+  rect('#172322', 0, 0, sceneWidth, roomSize.height);
+  const x = 34;
+  const y = 144;
+  const width = sceneWidth - 68;
+  const height = 338;
   context.save();
   context.beginPath();
   context.rect(x, y, width, height);
@@ -46,7 +53,8 @@ function paintFloor(context: CanvasRenderingContext2D) {
     }
   }
 
-  for (const { center } of galleryRooms) {
+  const lights = exhibition ? artworkPositions(exhibition) : doors;
+  for (const { x: center } of lights) {
     const glow = context.createRadialGradient(
       center,
       y + 13,
@@ -62,82 +70,72 @@ function paintFloor(context: CanvasRenderingContext2D) {
   }
   context.restore();
 
-  rect('#394748', 24, 33, 852, 119);
-  rect('#627265', 24, 33, 852, 4);
-  rect('#203331', 24, 137, 852, 15);
-  rect('#102b28', 24, 146, 852, 7);
-
-  for (const room of galleryRooms) {
-    rect(room.wallColor, room.x + 8, 44, room.width - 16, 89);
-    rect('#b49b70', room.center - 8, 36, 16, 3);
-    rect('#e9d2a1', room.center - 5, 39, 10, 2);
-    rect('#786b5a', room.center - 43, doorwayY, 86, 12);
-    rect('#a7997b', room.center - 40, doorwayY + 2, 80, 8);
-    rect('#293d39', room.x - 4, 48, 8, 105);
-  }
-
-  for (const wall of partitions) {
-    rect(
-      'rgba(27, 38, 32, .2)',
-      wall.x + 3,
-      wall.y + 4,
-      wall.width,
-      wall.height
-    );
-    rect('#263d37', wall.x, wall.y, wall.width, wall.height);
-    rect('#617468', wall.x, wall.y, wall.width, 3);
-  }
-
+  rect('#394748', 24, 33, sceneWidth - 48, 119);
+  rect(exhibition?.color ?? '#445a56', 34, 44, width, 89);
+  rect('#627265', 24, 33, sceneWidth - 48, 4);
+  rect('#203331', 24, 137, sceneWidth - 48, 15);
+  rect('#102b28', 24, 146, sceneWidth - 48, 7);
   rect('#43544d', 24, 153, 10, 334);
-  rect('#43544d', 866, 153, 10, 334);
-  rect('#384b47', 24, 482, 852, 9);
-  rect('#6d7a68', 24, 482, 852, 2);
-  rect('#7a6853', 399, 479, 102, 12);
-  rect('#bfa17a', 401, 480, 98, 2);
-  rect('#746b53', 413, 461, 74, 21);
-  rect('#90816a', 416, 464, 68, 15);
-  for (let line = 420; line < 480; line += 6) rect('#81725b', line, 465, 1, 13);
+  rect('#43544d', sceneWidth - 34, 153, 10, 334);
+  rect('#384b47', 24, 482, sceneWidth - 48, 9);
+  rect('#6d7a68', 24, 482, sceneWidth - 48, 2);
 
-  for (const item of furniture) {
-    const { x: left, y: top, width: wide, height: high, kind } = item;
-    rect('rgba(28, 30, 23, .22)', left + 5, top + 8, wide, high);
-    if (kind === 'bench') {
-      rect('#5a432f', left + 1, top + 1, wide - 2, high);
+  function paintDoor(center: number, north: boolean, color: string) {
+    const left = center - doorWidth / 2;
+    const top = north ? 66 : 459;
+    const height = north ? 88 : 32;
+    rect('#a4936f', left, top, doorWidth, height);
+    rect(color, left + 6, top + 6, doorWidth - 12, height - 10);
+    rect('#263230', left + 13, top + 11, doorWidth - 26, height - 15);
+    rect('#beaa83', left + 3, north ? 151 : 481, doorWidth - 6, 5);
+  }
+
+  if (exhibition) {
+    paintDoor(sceneWidth / 2, false, exhibition.color);
+    for (const { x: center } of lights) {
+      rect('#b49b70', center - 8, 36, 16, 3);
+      rect('#e9d2a1', center - 5, 39, 10, 2);
+    }
+    for (const { x: left, y: top, width: wide, height: high } of roomBenches) {
+      rect('rgba(28, 30, 23, .22)', left + 5, top + 8, wide, high);
       rect('#765438', left, top, wide, high - 5);
       for (let line = 3; line < high - 5; line += 6) {
         rect('#a37c53', left + 3, top + line, wide - 6, 4);
       }
       rect('#392f25', left + 6, top + high - 4, 10, 6);
       rect('#392f25', left + wide - 16, top + high - 4, 10, 6);
-    } else if (kind === 'plinth') {
-      rect('#918470', left, top, wide, high);
-      rect('#dad1b9', left + 2, top + 2, wide - 4, high - 8);
-      rect('#ad9c83', left + 10, top + 11, wide - 20, 12);
-      rect('#778a7f', left + 14, top + 6, wide - 28, 13);
-      rect('#a8b8a4', left + 17, top + 3, wide - 34, 5);
-    } else {
-      rect('#725943', left + 5, top + 13, wide - 10, high - 12);
-      rect('#3f5941', left, top + 2, wide, 13);
-      rect('#52774e', left + 5, top - 4, wide - 10, 15);
-      rect('#789264', left + 9, top - 3, 8, 9);
     }
+  } else {
+    for (const door of doors) {
+      paintDoor(door.x, door.north, door.exhibition.color);
+    }
+    rect('#8d775b', 68, 271, sceneWidth - 136, 96);
+    rect('#6e7a69', 72, 275, sceneWidth - 144, 88);
+    rect('#c3ac7b', 72, 281, sceneWidth - 144, 2);
+    rect('#c3ac7b', 72, 355, sceneWidth - 144, 2);
   }
 }
 
-export default function GalleryScene() {
+export default function GalleryScene({
+  width,
+  exhibition,
+}: {
+  width: number;
+  exhibition: Exhibition | null;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const context = canvas.current?.getContext('2d');
     if (!context) return;
     context.setTransform(0.5, 0, 0, 0.5, 0, 0);
-    paintFloor(context);
-  }, []);
+    paintFloor(context, width, exhibition);
+  }, [width, exhibition]);
 
   return (
     <canvas
       ref={canvas}
-      width={roomSize.width / 2}
+      width={width / 2}
       height={roomSize.height / 2}
       className={styles.map}
       aria-hidden="true"

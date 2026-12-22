@@ -1,119 +1,122 @@
-import { artworks, type Artwork, type Position } from './exhibition';
+import { exhibitions, type Position } from './exhibition';
 
 export const roomSize = { width: 900, height: 520 };
-export const entrance: Position = { x: 450, y: 453 };
+export const entrance: Position = { x: 90, y: 320 };
 export const artworkY = 174;
 export type Direction = 'north' | 'south' | 'east' | 'west';
 
-type Bounds = { x: number; y: number; width: number; height: number };
-export const walkable: Bounds = { x: 34, y: 144, width: 832, height: 338 };
+export type Exhibition = (typeof exhibitions)[number];
 
-const roomLayout: { name: string; wallColor: string; artwork: Artwork }[] = [
-  { name: '시모아강 전시실', wallColor: '#445a56', artwork: artworks[0] },
-  { name: '물방앗간 전시실', wallColor: '#526650', artwork: artworks[1] },
-  { name: '피키니 전시실', wallColor: '#5a4c58', artwork: artworks[2] },
+export const doors = exhibitions.map((exhibition, index) => ({
+  exhibition,
+  x: 210 + index * 210,
+  north: index % 2 === 0,
+}));
+
+export const corridorWidth = Math.max(
+  roomSize.width,
+  (doors.at(-1)?.x ?? 0) + 210
+);
+export const doorWidth = 112;
+export const upperThreshold = 170;
+export const lowerThreshold = 462;
+const roomDoorX = roomSize.width / 2;
+
+export const roomBenches = [
+  { x: 114, y: 296, width: 94, height: 30 },
+  { x: 692, y: 296, width: 94, height: 30 },
 ];
 
-const roomWidth = walkable.width / roomLayout.length;
-const wallWidth = 12;
-export const doorwayY = 345;
-const doorwayHalfWidth = 43;
+export type Location = {
+  exhibition: Exhibition | null;
+  position: Position;
+};
 
-// Each entry in roomLayout adds a room off the same public corridor.
-export const galleryRooms = roomLayout.map((room, index) => {
-  const x = walkable.x + roomWidth * index;
-  return { ...room, x, width: roomWidth, center: x + roomWidth / 2 };
-});
+export const startingLocation: Location = {
+  exhibition: null,
+  position: entrance,
+};
 
-export const partitions: Bounds[] = galleryRooms.flatMap(
-  ({ x, center, width }, index) => {
-    const edges: Bounds[] = [
-      {
-        x,
-        y: doorwayY,
-        width: center - doorwayHalfWidth - x,
-        height: wallWidth,
-      },
-      {
-        x: center + doorwayHalfWidth,
-        y: doorwayY,
-        width: x + width - center - doorwayHalfWidth,
-        height: wallWidth,
-      },
-    ];
+export function artworkPositions(exhibition: Exhibition) {
+  return exhibition.artworks.map((artwork, index) => ({
+    artwork,
+    x: ((index + 1) * roomSize.width) / (exhibition.artworks.length + 1),
+  }));
+}
 
-    if (index > 0) {
-      edges.push({
-        x: x - wallWidth / 2,
-        y: walkable.y,
-        width: wallWidth,
-        height: doorwayY + wallWidth - walkable.y,
-      });
-    }
-    return edges;
-  }
-);
+export function nearbyArtwork({ exhibition, position }: Location) {
+  if (!exhibition) return;
+  return artworkPositions(exhibition).find(
+    ({ x }) => Math.hypot(x - position.x, artworkY - position.y) <= 56
+  )?.artwork;
+}
 
-export const furniture = [
-  ...galleryRooms.map(({ x, width }) => ({
-    kind: 'bench' as const,
-    x: x + 24,
-    y: 260,
-    width: Math.min(84, width / 2 - 49),
-    height: 31,
-  })),
-  { kind: 'plinth', x: 117, y: 405, width: 45, height: 30 },
-  { kind: 'plinth', x: 738, y: 405, width: 45, height: 30 },
-  { kind: 'plant', x: 56, y: 169, width: 26, height: 25 },
-  { kind: 'plant', x: 818, y: 169, width: 26, height: 25 },
-] as const;
-
-const clearance = 10;
-const obstacles = [...furniture, ...partitions];
-
-export function canWalk({ x, y }: Position) {
+function canWalk({ x, y }: Position, exhibition: Exhibition | null) {
+  const width = exhibition ? roomSize.width : corridorWidth;
+  const clearance = 10;
   return (
-    x >= walkable.x + clearance &&
-    x <= walkable.x + walkable.width - clearance &&
-    y >= walkable.y + clearance &&
-    y <= walkable.y + walkable.height - clearance &&
-    !obstacles.some(
-      (item) =>
-        x > item.x - clearance &&
-        x < item.x + item.width + clearance &&
-        y > item.y - clearance &&
-        y < item.y + item.height + clearance
-    )
+    x >= 44 &&
+    x <= width - 44 &&
+    y >= 154 &&
+    y <= 472 &&
+    (!exhibition ||
+      !roomBenches.some(
+        (bench) =>
+          x > bench.x - clearance &&
+          x < bench.x + bench.width + clearance &&
+          y > bench.y - clearance &&
+          y < bench.y + bench.height + clearance
+      ))
   );
 }
 
-export function galleryAt({ x, y }: Position) {
-  if (y >= doorwayY + wallWidth) return null;
-  return (
-    galleryRooms.find((room) => x >= room.x && x < room.x + room.width) ?? null
-  );
+function atDoor(x: number, center: number) {
+  return Math.abs(x - center) <= doorWidth / 2 - 10;
 }
 
-export function nearbyArtwork(position: Position) {
-  const room = galleryAt(position);
-  if (
-    room &&
-    Math.hypot(room.center - position.x, artworkY - position.y) <= 48
-  ) {
-    return room.artwork;
-  }
-}
-
-export function walkStep(start: Position, dx: number, dy: number): Position {
-  const horizontal = { x: start.x + dx, y: start.y };
-  const afterHorizontal = dx && canWalk(horizontal) ? horizontal : start;
+export function walkStep(location: Location, dx: number, dy: number): Location {
+  const { position, exhibition } = location;
+  const horizontal = { x: position.x + dx, y: position.y };
+  const afterHorizontal =
+    dx && canWalk(horizontal, exhibition) ? horizontal : position;
   const vertical = { x: afterHorizontal.x, y: afterHorizontal.y + dy };
-  return dy && canWalk(vertical) ? vertical : afterHorizontal;
+  const next = dy && canWalk(vertical, exhibition) ? vertical : afterHorizontal;
+
+  if (next === position) return location;
+
+  if (exhibition && next.y >= lowerThreshold && atDoor(next.x, roomDoorX)) {
+    const door = doors.find(({ exhibition: room }) => room === exhibition);
+    if (door) {
+      return {
+        exhibition: null,
+        position: {
+          x: door.x,
+          y: door.north ? upperThreshold + 44 : lowerThreshold - 44,
+        },
+      };
+    }
+  }
+
+  if (!exhibition) {
+    const door = doors.find(
+      ({ x, north }) =>
+        atDoor(next.x, x) &&
+        (north ? next.y <= upperThreshold : next.y >= lowerThreshold)
+    );
+    if (door) {
+      return {
+        exhibition: door.exhibition,
+        position: { x: roomDoorX, y: 420 },
+      };
+    }
+  }
+
+  return { exhibition, position: next };
 }
 
-export function positionStyle({ x, y }: Position) {
+export function positionStyle({ x, y }: Position, width = roomSize.width) {
   return {
-    left: `${(x / roomSize.width) * 100}%`,
+    left: `${(x / width) * 100}%`,
     top: `${(y / roomSize.height) * 100}%`,
   };
 }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { entrance, walkStep, type Direction } from './floorPlan';
+import { startingLocation, walkStep, type Direction } from './floorPlan';
 
 export type Movement = readonly [dx: number, dy: number];
 
@@ -14,14 +14,15 @@ function facing(dx: number, dy: number): Direction {
 }
 
 export function useGalleryWalk() {
-  const current = useRef(entrance);
+  const current = useRef(startingLocation);
   const frame = useRef<number | null>(null);
   const held = useRef(new Map<string, Movement>());
-  const [position, setPosition] = useState(entrance);
+  const [location, setLocation] = useState(startingLocation);
+  const awaitingRelease = useRef(false);
   const [direction, setDirection] = useState<Direction>('north');
   const [walking, setWalking] = useState(false);
 
-  const getPosition = useCallback(() => current.current, []);
+  const getLocation = useCallback(() => current.current, []);
 
   const cancelFrame = useCallback(() => {
     if (frame.current !== null) cancelAnimationFrame(frame.current);
@@ -32,6 +33,7 @@ export function useGalleryWalk() {
 
   const stop = useCallback(() => {
     held.current.clear();
+    awaitingRelease.current = false;
     cancelFrame();
     setWalking(false);
   }, [cancelFrame]);
@@ -39,6 +41,7 @@ export function useGalleryWalk() {
   const release = useCallback(
     (id: string) => {
       if (!held.current.delete(id) || held.current.size) return;
+      awaitingRelease.current = false;
       cancelFrame();
       setWalking(false);
     },
@@ -59,17 +62,24 @@ export function useGalleryWalk() {
     }
 
     current.current = next;
-    setPosition(next);
-    setWalking(true);
+    setLocation(next);
+    const changedSpace = next.exhibition !== previous.exhibition;
+    awaitingRelease.current = changedSpace;
+    if (changedSpace)
+      setDirection(
+        next.exhibition || next.position.y > 320 ? 'north' : 'south'
+      );
+    setWalking(!changedSpace);
   }, []);
 
   const press = useCallback(
     (id: string, movement: Movement) => {
-      if (held.current.has(id)) return;
+      if (held.current.has(id) || awaitingRelease.current) return;
       held.current.set(id, movement);
       if (frame.current !== null) return;
 
       move(movement[0] * 12, movement[1] * 12);
+      if (awaitingRelease.current) return;
       let previousTime = performance.now();
 
       function tick(now: number) {
@@ -86,7 +96,9 @@ export function useGalleryWalk() {
         }
         const scale = (245 * seconds) / (Math.hypot(dx, dy) || 1);
         if (seconds) move(dx * scale, dy * scale);
-        frame.current = requestAnimationFrame(tick);
+        frame.current = awaitingRelease.current
+          ? null
+          : requestAnimationFrame(tick);
       }
 
       frame.current = requestAnimationFrame(tick);
@@ -94,5 +106,5 @@ export function useGalleryWalk() {
     [move]
   );
 
-  return { getPosition, position, direction, walking, press, release, stop };
+  return { getLocation, location, direction, walking, press, release, stop };
 }

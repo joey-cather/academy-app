@@ -1,10 +1,9 @@
 import type { Metadata } from 'next';
 import GalleryRoom from '@/src/features/gallery/GalleryRoom';
 import styles from '@/src/features/gallery/GalleryRoom.module.css';
-import { exhibitionArtist } from '@/src/features/gallery/exhibition';
 
 export const metadata: Metadata = {
-  title: `${exhibitionArtist}의 물의 풍경 | 미술관`,
+  title: '미술관 | 아카데미 앱',
 };
 
 export default async function GalleryPage({
@@ -29,11 +28,11 @@ export default async function GalleryPage({
           미술관
         </p>
         <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-          물의 풍경
+          다섯 작가의 전시실
         </h1>
         <p className="max-w-xl text-sm leading-6 text-zinc-600 dark:text-zinc-300">
-          {exhibitionArtist}가 그린 세 점의 물가 풍경을 둘러보고 감상을
-          나눠보세요.
+          방향키 또는 WASD로 복도를 걷고, 작가 이름이 붙은 문으로 들어가 작품을
+          둘러보세요.
         </p>
       </header>
       <GalleryRoom exitHref={exitHref} />

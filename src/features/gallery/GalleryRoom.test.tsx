@@ -22,18 +22,28 @@ beforeEach(() => {
   };
 });
 
+function walkWithKeyboard(key: string, steps: number) {
+  for (let step = 0; step < steps; step++) {
+    fireEvent.keyDown(document.body, { key });
+    fireEvent.keyUp(document.body, { key });
+  }
+}
+
+function enterThaulowRoom() {
+  walkWithKeyboard('ArrowRight', 10);
+  walkWithKeyboard('ArrowUp', 13);
+}
+
 test('walks up to an artwork with the keyboard and opens its detail', async () => {
   render(<GalleryRoom />);
   expect(screen.getByRole('status')).toHaveTextContent('공용 복도');
   expect(screen.getByRole('button', { name: '작품 보기' })).toBeDisabled();
 
-  for (let step = 0; step < 21; step++) {
-    fireEvent.keyDown(document.body, { key: 'ArrowUp' });
-    fireEvent.keyUp(document.body, { key: 'ArrowUp' });
-  }
+  enterThaulowRoom();
+  walkWithKeyboard('ArrowUp', 21);
 
   expect(document.body).toHaveFocus();
-  expect(screen.getByRole('status')).toHaveTextContent('물방앗간 전시실');
+  expect(screen.getByRole('status')).toHaveTextContent('프리츠 타울로실');
   expect(screen.getByRole('button', { name: '작품 보기' })).toBeEnabled();
   fireEvent.keyDown(document.body, { key: 'Enter' });
 
@@ -43,10 +53,34 @@ test('walks up to an artwork with the keyboard and opens its detail', async () =
   expect(within(dialog).getByText('프리츠 타울로 · 1892')).toBeVisible();
 });
 
+test('walking inside a room does not reset the artwork image sources', () => {
+  render(<GalleryRoom />);
+  enterThaulowRoom();
+  const room = screen.getByRole('group', { name: /^전시장/ });
+  expect(room.querySelectorAll('img')).toHaveLength(3);
+
+  const observer = new MutationObserver(() => {});
+  observer.observe(room, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['src'],
+  });
+
+  try {
+    walkWithKeyboard('ArrowUp', 21);
+    walkWithKeyboard('ArrowLeft', 5);
+    expect(observer.takeRecords()).toHaveLength(0);
+  } finally {
+    observer.disconnect();
+  }
+});
+
 test('walks with the direction pad and tries chat and call controls', async () => {
   render(<GalleryRoom />);
   const up = screen.getByRole('button', { name: '위로 이동' });
-  for (let step = 0; step < 21; step++) fireEvent.click(up);
+  const right = screen.getByRole('button', { name: '오른쪽으로 이동' });
+  for (let step = 0; step < 10; step++) fireEvent.click(right);
+  for (let step = 0; step < 34; step++) fireEvent.click(up);
   fireEvent.click(screen.getByRole('button', { name: '작품 보기' }));
   const dialog = await screen.findByRole('dialog', {
     name: '물방앗간',
@@ -88,6 +122,7 @@ test('holding the touch direction pad moves continuously and releasing it stops'
 
   try {
     render(<GalleryRoom />);
+    enterThaulowRoom();
     const up = screen.getByRole('button', { name: '위로 이동' });
     Object.defineProperty(up, 'setPointerCapture', { value: vi.fn() });
     const started = performance.now();
