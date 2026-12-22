@@ -3,11 +3,17 @@ import Link from 'next/link';
 import { useSession } from '@/src/features/auth/hooks/useSession';
 import { useLogoutMutation } from '@/src/features/auth/api/auth.mutations';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { useNotification } from '../providers/NotificationProvider';
 
 type Theme = 'light' | 'dark';
 const themeChangeEvent = 'academy-theme-change';
+const additionalLinks = [
+  { href: '/baduk', label: '바둑' },
+  { href: '/sudoku', label: '스도쿠' },
+  { href: '/notices', label: '공지사항' },
+  { href: '/hand-drawing', label: '손으로 그리기' },
+];
 
 function getTheme(): Theme {
   const stored = localStorage.getItem('theme');
@@ -39,6 +45,28 @@ const Header = () => {
   const router = useRouter();
 
   const { notify } = useNotification();
+  const additionalMenu = useRef<HTMLDetailsElement>(null);
+
+  function closeAdditionalMenu() {
+    if (additionalMenu.current) additionalMenu.current.open = false;
+  }
+
+  useEffect(() => {
+    function handleOutsidePress(event: PointerEvent) {
+      const menu = additionalMenu.current;
+      if (
+        menu?.open &&
+        event.target instanceof Node &&
+        !menu.contains(event.target)
+      ) {
+        menu.open = false;
+      }
+    }
+
+    document.addEventListener('pointerdown', handleOutsidePress);
+    return () =>
+      document.removeEventListener('pointerdown', handleOutsidePress);
+  }, []);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -81,66 +109,83 @@ const Header = () => {
   }, [logout, notify, router]);
 
   return (
-    <header className="border-b border-zinc-200 bg-white/80 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/80">
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-3 px-4 py-3 lg:min-h-16 lg:flex-row lg:items-center lg:justify-between lg:py-0">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-8 gap-y-2">
-          <Link href="/" className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-zinc-900 text-xs font-semibold text-white ring-1 ring-zinc-300 dark:ring-zinc-700">
-              A
-            </span>
+    <header className="relative z-10 border-b border-zinc-200 bg-white/80 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/80">
+      <div className="mx-auto grid w-full max-w-5xl grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-4 py-2 lg:min-h-16 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-x-8 lg:py-0">
+        <Link href="/" className="flex items-center gap-2">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-zinc-900 text-xs font-semibold text-white ring-1 ring-zinc-300 dark:ring-zinc-700">
+            A
+          </span>
+        </Link>
+        <nav
+          aria-label="주 메뉴"
+          className="relative col-span-2 row-start-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm text-zinc-700 dark:text-zinc-200 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:gap-x-4"
+        >
+          <Link
+            href="/courses"
+            className="hover:text-zinc-900 hover:scale-105 dark:hover:text-white"
+          >
+            강좌보기
           </Link>
-          <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-zinc-700 dark:text-zinc-200">
-            <Link
-              href="/courses"
-              className="hover:text-zinc-900 hover:scale-105 dark:hover:text-white"
-            >
-              강좌보기
-            </Link>
-            <Link
-              href="/instructors"
-              className="hover:text-zinc-900 hover:scale-105 dark:hover:text-white"
-            >
-              강사보기
-            </Link>
-            <Link
-              href="/baduk"
-              className="hover:text-zinc-900 hover:scale-105 dark:hover:text-white"
-            >
-              바둑
-            </Link>
-            <Link
-              href="/sudoku"
-              className="hover:text-zinc-900 hover:scale-105 dark:hover:text-white"
-            >
-              스도쿠
-            </Link>
-            <Link
-              href="/notices"
-              className="hover:text-zinc-900 hover:scale-105 dark:hover:text-white"
-            >
-              공지사항
-            </Link>
-            <Link
-              href="/hand-drawing"
-              className="hover:text-zinc-900 hover:scale-105 dark:hover:text-white"
-            >
-              손으로 그리기
-            </Link>
-            <button
-              onClick={handleClickDashboard}
-              className="hover:text-zinc-900 hover:scale-105 cursor-pointer dark:hover:text-white"
-            >
-              대시보드
-            </button>
-            <Link
-              href="/contact"
-              className="hover:text-zinc-900 hover:scale-105 dark:hover:text-white"
-            >
-              문의하기
-            </Link>
-          </nav>
-        </div>
-        <div className="flex items-center gap-3 self-end lg:self-auto">
+          <Link
+            href="/instructors"
+            className="hover:text-zinc-900 hover:scale-105 dark:hover:text-white"
+          >
+            강사보기
+          </Link>
+          <button
+            onClick={handleClickDashboard}
+            className="hover:text-zinc-900 hover:scale-105 cursor-pointer dark:hover:text-white"
+          >
+            대시보드
+          </button>
+          <Link
+            href="/contact"
+            className="hover:text-zinc-900 hover:scale-105 dark:hover:text-white"
+          >
+            문의하기
+          </Link>
+          <details
+            ref={additionalMenu}
+            className="group lg:relative"
+            onKeyDown={(event) => {
+              if (event.key !== 'Escape' || !event.currentTarget.open) return;
+              event.stopPropagation();
+              const menu = event.currentTarget;
+              menu.open = false;
+              menu.querySelector('summary')?.focus();
+            }}
+          >
+            <summary className="flex min-h-10 cursor-pointer list-none items-center gap-1 rounded-md pr-1 font-medium hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-blue-600 dark:hover:text-white [&::-webkit-details-marker]:hidden">
+              더보기
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 16 16"
+                className="size-3.5 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="m4 6 4 4 4-4" />
+              </svg>
+            </summary>
+            <ul className="absolute inset-x-0 top-full z-10 mt-1 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-lg dark:border-zinc-700 dark:bg-zinc-900 sm:right-auto sm:w-44">
+              {additionalLinks.map(({ href, label }) => (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    onClick={closeAdditionalMenu}
+                    className="flex min-h-11 items-center rounded-lg px-3 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-blue-600 dark:hover:bg-zinc-800"
+                  >
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </nav>
+        <div className="col-start-2 row-start-1 flex items-center gap-2 justify-self-end lg:col-start-3 lg:gap-3">
           <button
             type="button"
             onClick={handleToggleTheme}

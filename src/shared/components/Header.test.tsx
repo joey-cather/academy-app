@@ -187,14 +187,6 @@ describe('Header 인증 상태', () => {
 
   it('비로그인 사용자는 안내를 확인한 뒤 로그인 화면으로 이동한다', () => {
     renderHeader();
-    expect(screen.getByRole('link', { name: '바둑' })).toHaveAttribute(
-      'href',
-      '/baduk'
-    );
-    expect(screen.getByRole('link', { name: '스도쿠' })).toHaveAttribute(
-      'href',
-      '/sudoku'
-    );
     fireEvent.click(screen.getByRole('button', { name: '대시보드' }));
 
     expect(mockNotify).toHaveBeenCalledWith(
@@ -225,4 +217,40 @@ describe('Header 인증 상태', () => {
     );
     expect(screen.queryByRole('button', { name: '로그아웃' })).toBeNull();
   });
+});
+
+it('groups additional links and closes the disclosure on Escape or outside press', () => {
+  renderHeader();
+  const trigger = screen.getByText('더보기');
+  const menu = trigger.closest('details');
+  expect(menu).not.toHaveAttribute('open');
+
+  fireEvent.click(trigger);
+  expect(menu).toHaveAttribute('open');
+  expect(screen.getByRole('link', { name: '바둑' })).toHaveAttribute(
+    'href',
+    '/baduk'
+  );
+  expect(screen.getByRole('link', { name: '스도쿠' })).toHaveAttribute(
+    'href',
+    '/sudoku'
+  );
+  expect(screen.getByRole('link', { name: '공지사항' })).toHaveAttribute(
+    'href',
+    '/notices'
+  );
+  expect(screen.getByRole('link', { name: '손으로 그리기' })).toHaveAttribute(
+    'href',
+    '/hand-drawing'
+  );
+
+  fireEvent.keyDown(screen.getByRole('link', { name: '바둑' }), {
+    key: 'Escape',
+  });
+  expect(menu).not.toHaveAttribute('open');
+  expect(trigger).toHaveFocus();
+
+  fireEvent.click(trigger);
+  fireEvent.pointerDown(document.body);
+  expect(menu).not.toHaveAttribute('open');
 });
