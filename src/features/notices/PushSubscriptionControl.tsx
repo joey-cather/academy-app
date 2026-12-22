@@ -65,6 +65,18 @@ export default function PushSubscriptionControl() {
   const [message, setMessage] = useState('');
 
   useEffect(() => {
+    function clearBadge() {
+      if (document.visibilityState === 'visible') {
+        void navigator.clearAppBadge?.().catch(() => {});
+      }
+    }
+
+    clearBadge();
+    document.addEventListener('visibilitychange', clearBadge);
+    return () => document.removeEventListener('visibilitychange', clearBadge);
+  }, []);
+
+  useEffect(() => {
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
     let active = true;
     void ownRegistration()

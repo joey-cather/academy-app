@@ -56,3 +56,32 @@ test('shows a local notification and sets badge 1 without calling the push API',
     else Reflect.deleteProperty(navigator, 'setAppBadge');
   }
 });
+
+test('clears the badge when opening notices or returning to the visible page', () => {
+  const badge = Object.getOwnPropertyDescriptor(navigator, 'clearAppBadge');
+  const clearAppBadge = vi.fn().mockResolvedValue(undefined);
+  const visibility = vi
+    .spyOn(document, 'visibilityState', 'get')
+    .mockReturnValue('visible');
+  Object.defineProperty(navigator, 'clearAppBadge', {
+    configurable: true,
+    value: clearAppBadge,
+  });
+
+  try {
+    render(<PushSubscriptionControl />);
+    expect(clearAppBadge).toHaveBeenCalledOnce();
+
+    visibility.mockReturnValue('hidden');
+    fireEvent(document, new Event('visibilitychange'));
+    expect(clearAppBadge).toHaveBeenCalledOnce();
+
+    visibility.mockReturnValue('visible');
+    fireEvent(document, new Event('visibilitychange'));
+    expect(clearAppBadge).toHaveBeenCalledTimes(2);
+  } finally {
+    visibility.mockRestore();
+    if (badge) Object.defineProperty(navigator, 'clearAppBadge', badge);
+    else Reflect.deleteProperty(navigator, 'clearAppBadge');
+  }
+});
