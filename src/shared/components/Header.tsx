@@ -13,6 +13,7 @@ const additionalLinks = [
   { href: '/sudoku', label: '스도쿠' },
   { href: '/notices', label: '공지사항' },
   { href: '/hand-drawing', label: '손으로 그리기' },
+  { href: '/map-lab', label: '경로 비교' },
 ];
 
 function getTheme(): Theme {
