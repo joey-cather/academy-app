@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import {
   useCallback,
   useEffect,
@@ -33,10 +34,10 @@ const keys: Partial<Record<string, Movement>> = {
 };
 
 const pad = [
-  { name: '위로 이동', symbol: '↑', vector: [0, -1] },
-  { name: '왼쪽으로 이동', symbol: '←', vector: [-1, 0] },
-  { name: '아래로 이동', symbol: '↓', vector: [0, 1] },
-  { name: '오른쪽으로 이동', symbol: '→', vector: [1, 0] },
+  { name: '위로 이동', direction: 'up', vector: [0, -1] },
+  { name: '왼쪽으로 이동', direction: 'left', vector: [-1, 0] },
+  { name: '아래로 이동', direction: 'down', vector: [0, 1] },
+  { name: '오른쪽으로 이동', direction: 'right', vector: [1, 0] },
 ] as const;
 
 function ArtworkImage({
@@ -57,7 +58,9 @@ function ArtworkImage({
   );
 }
 
-export default function GalleryRoom() {
+const mobilePortrait = '(pointer: coarse) and (orientation: portrait)';
+
+export default function GalleryRoom({ exitHref = '/' }: { exitHref?: string }) {
   const { getPosition, position, direction, walking, press, release, stop } =
     useGalleryWalk();
   const [active, setActive] = useState<Artwork | null>(null);
@@ -84,23 +87,41 @@ export default function GalleryRoom() {
     if (chat && log) log.scrollTop = log.scrollHeight;
   }, [chat, messages]);
 
-  useEffect(() => {
-    const scroller = viewport.current;
-    if (scroller)
-      scroller.scrollLeft = (scroller.scrollWidth - scroller.clientWidth) / 2;
-  }, []);
-
-  useEffect(() => {
+  const followPlayer = useCallback(() => {
     const scroller = viewport.current;
     const stage = room.current;
-    if (!scroller || !stage) return;
-    const x = (position.x / roomSize.width) * stage.clientWidth;
+    if (!scroller || !stage || !scroller.clientWidth) return;
+    const x = (getPosition().x / roomSize.width) * stage.clientWidth;
     const margin = Math.min(100, scroller.clientWidth / 4);
     if (x < scroller.scrollLeft + margin) scroller.scrollLeft = x - margin;
     if (x > scroller.scrollLeft + scroller.clientWidth - margin) {
       scroller.scrollLeft = x - scroller.clientWidth + margin;
     }
-  }, [position.x]);
+  }, [getPosition]);
+
+  useEffect(() => {
+    const scroller = viewport.current;
+    if (!scroller) return;
+    scroller.scrollLeft = (scroller.scrollWidth - scroller.clientWidth) / 2;
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(followPlayer);
+    observer.observe(scroller);
+    return () => observer.disconnect();
+  }, [followPlayer]);
+
+  useEffect(() => {
+    followPlayer();
+  }, [followPlayer, position.x]);
+
+  useEffect(() => {
+    const portrait = window.matchMedia(mobilePortrait);
+    function handleRotation() {
+      stop();
+      if (portrait.matches && dialog.current?.open) dialog.current.close();
+    }
+    portrait.addEventListener('change', handleRotation);
+    return () => portrait.removeEventListener('change', handleRotation);
+  }, [stop]);
 
   const visit = useCallback(
     (artwork: Artwork) => {
@@ -116,9 +137,12 @@ export default function GalleryRoom() {
   );
 
   useEffect(() => {
+    const portrait = window.matchMedia(mobilePortrait);
+
     function keyDown(event: KeyboardEvent) {
       if (
         active ||
+        portrait.matches ||
         event.defaultPrevented ||
         event.isComposing ||
         event.metaKey ||
@@ -191,6 +215,27 @@ export default function GalleryRoom() {
 
   return (
     <div className={styles.gallery}>
+      <Link href={exitHref} replace className={styles.exit}>
+        ← 나가기
+      </Link>
+      <div className={styles.rotateNotice}>
+        <svg
+          width="48"
+          height="48"
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <rect x="7" y="5" width="17" height="30" rx="4" />
+          <path d="M13 29h5M31 12a10 10 0 0 1 10 10m-5-3 5 4 4-5" />
+          <path d="M30 31h8a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4" />
+        </svg>
+        <p>휴대폰을 가로로 돌려주세요</p>
+      </div>
       <div ref={viewport} className={styles.viewport}>
         <div
           ref={room}
@@ -252,11 +297,12 @@ export default function GalleryRoom() {
 
       <div className={styles.roomActions}>
         <div className={styles.pad} role="group" aria-label="이동 방향 패드">
-          {pad.map(({ name, symbol, vector }) => (
+          {pad.map(({ name, direction, vector }) => (
             <button
               key={name}
               type="button"
               aria-label={name}
+              data-direction={direction}
               onPointerDown={(event) => {
                 if (event.button !== 0) return;
                 event.currentTarget.setPointerCapture(event.pointerId);
@@ -274,7 +320,14 @@ export default function GalleryRoom() {
               }}
               onContextMenu={(event) => event.preventDefault()}
             >
-              {symbol}
+              <svg
+                viewBox="0 0 16 16"
+                width="16"
+                height="16"
+                aria-hidden="true"
+              >
+                <path fill="currentColor" d="M8 3 14 11H2Z" />
+              </svg>
             </button>
           ))}
         </div>
@@ -284,25 +337,9 @@ export default function GalleryRoom() {
               {currentRoom?.name ?? '공용 복도'}
             </p>
             <p className={styles.hint}>
-              {nearby ? (
-                <>
-                  <span className={styles.desktopHint}>
-                    {nearby.title} · Enter로 감상
-                  </span>
-                  <span className={styles.mobileHint}>
-                    {nearby.title} 앞이에요.
-                  </span>
-                </>
-              ) : (
-                <>
-                  <span className={styles.desktopHint}>
-                    방향키 또는 WASD로 이동하세요.
-                  </span>
-                  <span className={styles.mobileHint}>
-                    방향 패드를 눌러 걸어보세요.
-                  </span>
-                </>
-              )}
+              {nearby
+                ? `${nearby.title} · Enter로 감상`
+                : '방향키 또는 WASD로 이동하세요.'}
             </p>
           </div>
           <button

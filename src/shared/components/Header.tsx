@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useSession } from '@/src/features/auth/hooks/useSession';
 import { useLogoutMutation } from '@/src/features/auth/api/auth.mutations';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { useNotification } from '../providers/NotificationProvider';
 
@@ -46,6 +46,7 @@ const Header = () => {
   const { mutateAsync: logout } = useLogoutMutation();
 
   const router = useRouter();
+  const pathname = usePathname();
 
   const { notify } = useNotification();
   const additionalMenu = useRef<HTMLDetailsElement>(null);
@@ -112,7 +113,10 @@ const Header = () => {
   }, [logout, notify, router]);
 
   return (
-    <header className="relative z-10 border-b border-zinc-200 bg-white/80 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/80">
+    <header
+      data-app-header
+      className="relative z-10 border-b border-zinc-200 bg-white/80 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/80"
+    >
       <div className="mx-auto grid w-full max-w-5xl grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-4 py-2 lg:min-h-16 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-x-8 lg:py-0">
         <Link href="/" className="flex items-center gap-2">
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-zinc-900 text-xs font-semibold text-white ring-1 ring-zinc-300 dark:ring-zinc-700">
@@ -177,7 +181,11 @@ const Header = () => {
               {additionalLinks.map(({ href, label }) => (
                 <li key={href}>
                   <Link
-                    href={href}
+                    href={
+                      href === '/gallery' && pathname !== href
+                        ? `/gallery?from=${encodeURIComponent(pathname)}`
+                        : href
+                    }
                     onClick={closeAdditionalMenu}
                     className="flex min-h-11 items-center rounded-lg px-3 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-blue-600 dark:hover:bg-zinc-800"
                   >
