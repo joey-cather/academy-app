@@ -105,6 +105,11 @@
   object-fit: contain;
 }
 
+:global(html[data-academy-transition='gallery-artwork'])
+  .image[data-artwork-transition] {
+  view-transition-name: academy-gallery-artwork;
+}
+
 .imageUnavailable {
   display: grid;
   height: 100%;

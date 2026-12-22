@@ -8,6 +8,7 @@ beforeEach(() => {
     .spyOn(HTMLCanvasElement.prototype, 'getContext')
     .mockReturnValue(null);
   const needsDialog = typeof prototype.showModal !== 'function';
+  const needsClose = typeof prototype.close !== 'function';
   if (needsDialog) {
     Object.defineProperty(prototype, 'showModal', {
       configurable: true,
@@ -16,8 +17,17 @@ beforeEach(() => {
       },
     });
   }
+  if (needsClose) {
+    Object.defineProperty(prototype, 'close', {
+      configurable: true,
+      value(this: HTMLDialogElement) {
+        this.open = false;
+      },
+    });
+  }
   return () => {
     canvas.mockRestore();
+    if (needsClose) Reflect.deleteProperty(prototype, 'close');
     if (needsDialog) Reflect.deleteProperty(prototype, 'showModal');
   };
 });
@@ -51,6 +61,58 @@ test('walks up to an artwork with the keyboard and opens its detail', async () =
     name: '물방앗간',
   });
   expect(within(dialog).getByText('프리츠 타울로 · 1892')).toBeVisible();
+});
+
+test('moves the transition from the wall image to the dialog and back on Escape', async () => {
+  const snapshots: string[][] = [];
+  const original = Object.getOwnPropertyDescriptor(
+    document,
+    'startViewTransition'
+  );
+
+  function capture() {
+    const images = document.querySelectorAll('img[data-artwork-transition]');
+    return Array.from(images, (image) =>
+      image.closest('dialog')?.open ? 'dialog' : 'wall'
+    );
+  }
+
+  Object.defineProperty(document, 'startViewTransition', {
+    configurable: true,
+    value: (update: ViewTransitionUpdateCallback) => {
+      const before = capture();
+      const done = Promise.resolve().then(async () => {
+        await update();
+        snapshots.push([...before, ...capture()]);
+      });
+      return { ready: done, finished: done };
+    },
+  });
+
+  try {
+    render(<GalleryRoom />);
+    enterThaulowRoom();
+    walkWithKeyboard('ArrowUp', 21);
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '작품 보기' }));
+    });
+    const detail = screen.getByRole('dialog', { name: '물방앗간' });
+    expect(detail).toHaveAttribute('open');
+
+    await act(async () => {
+      fireEvent(detail, new Event('cancel', { cancelable: true }));
+    });
+    expect(detail).not.toHaveAttribute('open');
+    expect(snapshots).toEqual([
+      ['wall', 'dialog'],
+      ['dialog', 'wall'],
+    ]);
+  } finally {
+    if (original)
+      Object.defineProperty(document, 'startViewTransition', original);
+    else Reflect.deleteProperty(document, 'startViewTransition');
+  }
 });
 
 test('walking inside a room does not reset the artwork image sources', () => {

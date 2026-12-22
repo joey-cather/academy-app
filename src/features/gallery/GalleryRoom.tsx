@@ -11,6 +11,7 @@ import {
   useState,
   type FormEvent,
 } from 'react';
+import { runViewTransition } from '@/src/shared/lib/runViewTransition';
 import type { Artwork } from './exhibition';
 import GalleryScene, { Avatar } from './GalleryScene';
 import {
@@ -46,10 +47,12 @@ function ArtworkImage({
   artwork,
   decorative = false,
   eager = false,
+  transition = false,
 }: {
   artwork: Artwork;
   decorative?: boolean;
   eager?: boolean;
+  transition?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
   // Next Image reassigns src when its error handler changes.
@@ -69,6 +72,7 @@ function ArtworkImage({
       loading={eager ? 'eager' : 'lazy'}
       onError={handleError}
       className={styles.image}
+      data-artwork-transition={transition || undefined}
     />
   );
 }
@@ -88,6 +92,7 @@ export default function GalleryRoom({ exitHref = '/' }: { exitHref?: string }) {
   const room = useRef<HTMLDivElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const changingArtwork = useRef(false);
   const transcript = useRef<HTMLDivElement>(null);
   const { exhibition, position } = location;
   const nearby = nearbyArtwork(location);
@@ -109,9 +114,10 @@ export default function GalleryRoom({ exitHref = '/' }: { exitHref?: string }) {
     );
   }, [approaching]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = dialog.current;
     if (active && element && !element.open) element.showModal();
+    if (!active && element?.open) element.close();
   }, [active]);
 
   useEffect(() => {
@@ -154,7 +160,7 @@ export default function GalleryRoom({ exitHref = '/' }: { exitHref?: string }) {
     const portrait = window.matchMedia(mobilePortrait);
     function handleRotation() {
       stop();
-      if (portrait.matches && dialog.current?.open) dialog.current.close();
+      if (portrait.matches) setActive(null);
     }
     portrait.addEventListener('change', handleRotation);
     return () => portrait.removeEventListener('change', handleRotation);
@@ -162,16 +168,40 @@ export default function GalleryRoom({ exitHref = '/' }: { exitHref?: string }) {
 
   const visit = useCallback(
     (artwork: Artwork) => {
+      if (changingArtwork.current || dialog.current?.open) return;
+
+      changingArtwork.current = true;
       stop();
-      setDraft('');
-      setChat(false);
-      setInCall(false);
-      setMicrophone(false);
-      setCamera(false);
-      setActive(artwork);
+      runViewTransition('gallery-artwork', () => {
+        changingArtwork.current = false;
+        if (!dialog.current || window.matchMedia(mobilePortrait).matches)
+          return;
+
+        setDraft('');
+        setChat(false);
+        setInCall(false);
+        setMicrophone(false);
+        setCamera(false);
+        setActive(artwork);
+      });
     },
     [stop]
   );
+
+  function dismissArtwork() {
+    if (changingArtwork.current) return;
+
+    if (chat) {
+      setActive(null);
+      return;
+    }
+
+    changingArtwork.current = true;
+    runViewTransition('gallery-artwork', () => {
+      changingArtwork.current = false;
+      setActive(null);
+    });
+  }
 
   useEffect(() => {
     const portrait = window.matchMedia(mobilePortrait);
@@ -179,6 +209,7 @@ export default function GalleryRoom({ exitHref = '/' }: { exitHref?: string }) {
     function keyDown(event: KeyboardEvent) {
       if (
         active ||
+        changingArtwork.current ||
         portrait.matches ||
         event.defaultPrevented ||
         event.isComposing ||
@@ -295,7 +326,12 @@ export default function GalleryRoom({ exitHref = '/' }: { exitHref?: string }) {
                 data-nearby={nearby?.id === artwork.id}
               >
                 <span className={styles.frameImage}>
-                  <ArtworkImage artwork={artwork} decorative eager />
+                  <ArtworkImage
+                    artwork={artwork}
+                    decorative
+                    eager
+                    transition={!active && nearby?.id === artwork.id}
+                  />
                 </span>
                 <span className={styles.frameTitle}>{artwork.title}</span>
               </div>
@@ -431,9 +467,15 @@ export default function GalleryRoom({ exitHref = '/' }: { exitHref?: string }) {
         ref={dialog}
         className={styles.dialog}
         aria-labelledby="gallery-artwork-title"
-        onClose={() => setActive(null)}
+        onClose={(event) => {
+          if (!event.currentTarget.open) setActive(null);
+        }}
+        onCancel={(event) => {
+          event.preventDefault();
+          dismissArtwork();
+        }}
         onClick={(event) => {
-          if (event.target === event.currentTarget) event.currentTarget.close();
+          if (event.target === event.currentTarget) dismissArtwork();
         }}
       >
         {active && (
@@ -448,7 +490,7 @@ export default function GalleryRoom({ exitHref = '/' }: { exitHref?: string }) {
               <button
                 type="button"
                 className={styles.secondary}
-                onClick={() => dialog.current?.close()}
+                onClick={dismissArtwork}
               >
                 닫기
               </button>
@@ -551,7 +593,12 @@ export default function GalleryRoom({ exitHref = '/' }: { exitHref?: string }) {
             ) : (
               <section className={styles.artwork} aria-label="작품 감상">
                 <figure className={styles.artworkImage}>
-                  <ArtworkImage key={active.id} artwork={active} eager />
+                  <ArtworkImage
+                    key={active.id}
+                    artwork={active}
+                    eager
+                    transition
+                  />
                 </figure>
                 <p>{active.description}</p>
                 <footer className={styles.artworkActions}>

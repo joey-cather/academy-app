@@ -1,6 +1,6 @@
 import { flushSync } from 'react-dom';
 
-type TransitionKind = 'unlock-home' | 'unlock-method';
+type TransitionKind = 'unlock-home' | 'unlock-method' | 'gallery-artwork';
 
 let active: ViewTransition | undefined;
 

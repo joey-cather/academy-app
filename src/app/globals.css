@@ -68,6 +68,12 @@ html[data-academy-transition='unlock-method']::view-transition-new(root) {
   animation-timing-function: ease-out;
 }
 
+html[data-academy-transition='gallery-artwork']::view-transition-group(root),
+::view-transition-group(academy-gallery-artwork) {
+  animation-duration: 340ms;
+  animation-timing-function: cubic-bezier(0.2, 0.75, 0.3, 1);
+}
+
 @keyframes academy-view-out {
   to {
     opacity: 0;
