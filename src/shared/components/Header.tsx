@@ -14,6 +14,7 @@ const additionalLinks = [
   { href: '/notices', label: '공지사항' },
   { href: '/hand-drawing', label: '손으로 그리기' },
   { href: '/map-lab', label: '경로 비교' },
+  { href: '/sky-observer', label: '별자리 관측' },
 ];
 
 function getTheme(): Theme {
