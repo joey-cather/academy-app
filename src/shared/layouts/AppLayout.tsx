@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import HomeIntro from '../../features/home/components/HomeIntro';
 import Header from '../components/Header';
 
@@ -15,17 +15,19 @@ const AppLayout = ({ children }: Props) => {
   const main = useRef<HTMLElement>(null);
   const showIntro = pathname === '/' && !hasEntered;
 
-  function enterHome() {
-    setHasEntered(true);
-    requestAnimationFrame(() => main.current?.focus());
-  }
+  useLayoutEffect(() => {
+    if (!hasEntered) return;
+
+    main.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [hasEntered]);
 
   return (
     <>
-      {showIntro && <HomeIntro onEnter={enterHome} />}
+      {showIntro && <HomeIntro onEnter={() => setHasEntered(true)} />}
       <div hidden={showIntro} className={showIntro ? undefined : 'flex flex-col'}>
         <Header />
-        <main ref={main} tabIndex={-1} className="flex-1">
+        <main ref={main} tabIndex={-1} className="flex-1 focus:outline-none">
           {children}
         </main>
       </div>

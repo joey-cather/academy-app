@@ -1,12 +1,17 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { usePathname } from 'next/navigation';
-import { expect, test, vi } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 import AppLayout from './AppLayout';
 
 vi.mock('next/navigation', () => ({ usePathname: vi.fn() }));
 vi.mock('../components/Header', () => ({
   default: () => <header>Navigation</header>,
 }));
+
+beforeEach(() => {
+  const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  return () => scroll.mockRestore();
+});
 
 function openHome() {
   vi.mocked(usePathname).mockReturnValue('/');
@@ -54,6 +59,11 @@ test('opens the existing home after a valid PIN', async () => {
   ).toBeVisible();
   expect(screen.getByRole('banner')).toBeVisible();
   await waitFor(() => expect(screen.getByRole('main')).toHaveFocus());
+  expect(window.scrollTo).toHaveBeenCalledWith({
+    top: 0,
+    left: 0,
+    behavior: 'instant',
+  });
 });
 
 test('opens the existing home after a valid pattern', async () => {
