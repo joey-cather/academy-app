@@ -50,42 +50,72 @@ function disposeObjects(group) {
   });
 }
 
-function drag(canvas, onMove, onTap) {
-  let grip;
+function drag(canvas, onMove, onTap, onPinch) {
+  const pointers = new Map();
+
+  function spread() {
+    const [a, b] = pointers.values();
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  }
+
   function down(event) {
-    if (event.button !== 0 || grip) return;
-    grip = {
-      id: event.pointerId,
+    if (event.button !== 0 || pointers.size === 2) return;
+    if (pointers.size) {
+      const [first] = pointers.values();
+      if (!onPinch || event.pointerType !== 'touch' || first.type !== 'touch')
+        return;
+      first.moved = true;
+    }
+    pointers.set(event.pointerId, {
+      type: event.pointerType,
       startX: event.clientX,
       startY: event.clientY,
       x: event.clientX,
       y: event.clientY,
-      moved: false,
-    };
+      moved: pointers.size > 0,
+    });
     canvas.setPointerCapture(event.pointerId);
     canvas.style.cursor = 'grabbing';
   }
+
   function move(event) {
-    if (grip?.id !== event.pointerId) return;
+    const grip = pointers.get(event.pointerId);
+    if (!grip) return;
+    const { clientX, clientY } = event;
+
+    if (pointers.size === 2) {
+      const before = spread();
+      grip.x = clientX;
+      grip.y = clientY;
+      const after = spread();
+      if (before > 4 && after > 4) onPinch(before / after);
+      return;
+    }
+
     if (
       !grip.moved &&
-      Math.hypot(event.clientX - grip.startX, event.clientY - grip.startY) < 5
+      Math.hypot(clientX - grip.startX, clientY - grip.startY) < 5
     )
       return;
     grip.moved = true;
-    onMove(event.clientX - grip.x, event.clientY - grip.y);
-    grip.x = event.clientX;
-    grip.y = event.clientY;
+    onMove(clientX - grip.x, clientY - grip.y);
+    grip.x = clientX;
+    grip.y = clientY;
   }
+
   function finish(event) {
-    if (grip?.id !== event.pointerId) return;
-    const tap =
+    const grip = pointers.get(event.pointerId);
+    if (!grip) return;
+    pointers.delete(event.pointerId);
+    if (!pointers.size) canvas.style.cursor = 'grab';
+
+    if (
       event.type === 'pointerup' &&
       !grip.moved &&
-      Math.hypot(event.clientX - grip.startX, event.clientY - grip.startY) < 5;
-    grip = undefined;
-    canvas.style.cursor = 'grab';
-    if (tap) onTap?.(event);
+      Math.hypot(event.clientX - grip.startX, event.clientY - grip.startY) < 5
+    ) {
+      onTap?.(event);
+    }
   }
 
   canvas.addEventListener('pointerdown', down);
@@ -219,8 +249,14 @@ export function createGlobe(container, onSelect, onTextureError) {
       pin.visible = true;
       surface.render();
       onSelect(selected);
-    }
+    },
+    changeZoom
   );
+
+  function changeZoom(ratio) {
+    distance = THREE.MathUtils.clamp(distance * ratio, 1.45, 7);
+    aim();
+  }
 
   function zoom(event) {
     event.preventDefault();
@@ -230,12 +266,7 @@ export function createGlobe(container, onSelect, onTextureError) {
         : event.deltaMode === 2
           ? surface.canvas.clientHeight
           : 1;
-    distance = THREE.MathUtils.clamp(
-      distance * Math.exp(event.deltaY * factor * 0.0018),
-      1.45,
-      7
-    );
-    aim();
+    changeZoom(Math.exp(event.deltaY * factor * 0.0018));
   }
   surface.canvas.addEventListener('wheel', zoom, { passive: false });
 
