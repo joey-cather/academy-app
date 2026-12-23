@@ -1,3 +1,4 @@
+import { captureAnalytics } from '@/src/shared/lib/captureAnalytics';
 import { useEffect, useRef, useState } from 'react';
 import {
   getIntroLock,
@@ -52,13 +53,17 @@ export function useIntroLock(onEnter: () => void) {
     submitting.current = true;
     setPending(true);
     setError('');
+    void captureAnalytics({ name: 'unlock_attempted', method });
 
     try {
       const { data } = await submitIntroUnlock({ method, value });
       if (!mounted.current) return;
       setClock(Date.now());
       setStatus(data);
-      if (data.unlocked) onEnter();
+      if (data.unlocked) {
+        void captureAnalytics({ name: 'unlock_succeeded', method });
+        onEnter();
+      }
     } catch {
       if (mounted.current)
         setError('입력을 확인하지 못했어요. 다시 시도해 주세요.');

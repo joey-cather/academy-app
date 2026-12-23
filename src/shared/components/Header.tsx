@@ -4,6 +4,7 @@ import { useSession } from '@/src/features/auth/hooks/useSession';
 import { useLogoutMutation } from '@/src/features/auth/api/auth.mutations';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
+import { captureAnalytics } from '../lib/captureAnalytics';
 import { useNotification } from '../providers/NotificationProvider';
 
 type Theme = 'light' | 'dark';
@@ -82,7 +83,16 @@ const Header = () => {
     window.dispatchEvent(new Event(themeChangeEvent));
   }, [theme]);
 
+  const trackMenu = useCallback(
+    (menu: string) => {
+      if (pathname === '/')
+        void captureAnalytics({ name: 'menu_clicked', menu });
+    },
+    [pathname]
+  );
+
   const handleClickDashboard = useCallback(() => {
+    trackMenu('dashboard');
     if (status === 'anonymous') {
       notify({
         type: 'alert',
@@ -94,7 +104,7 @@ const Header = () => {
     } else {
       router.push('/dashboard');
     }
-  }, [status, notify, router]);
+  }, [status, notify, router, trackMenu]);
 
   const handleClickLogout = useCallback(async () => {
     try {
@@ -129,12 +139,14 @@ const Header = () => {
         >
           <Link
             href="/courses"
+            onClick={() => trackMenu('courses')}
             className="hover:text-zinc-900 hover:scale-105 dark:hover:text-white"
           >
             강좌보기
           </Link>
           <Link
             href="/instructors"
+            onClick={() => trackMenu('instructors')}
             className="hover:text-zinc-900 hover:scale-105 dark:hover:text-white"
           >
             강사보기
@@ -147,6 +159,7 @@ const Header = () => {
           </button>
           <Link
             href="/contact"
+            onClick={() => trackMenu('contact')}
             className="hover:text-zinc-900 hover:scale-105 dark:hover:text-white"
           >
             문의하기
@@ -186,7 +199,10 @@ const Header = () => {
                         ? `/gallery?from=${encodeURIComponent(pathname)}`
                         : href
                     }
-                    onClick={closeAdditionalMenu}
+                    onClick={() => {
+                      closeAdditionalMenu();
+                      trackMenu(href.slice(1));
+                    }}
                     className="flex min-h-11 items-center rounded-lg px-3 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-blue-600 dark:hover:bg-zinc-800"
                   >
                     {label}

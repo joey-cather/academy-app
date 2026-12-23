@@ -21,6 +21,7 @@
     "axios": "^1.13.5",
     "jgoboard": "^5.0.4",
     "next": "16.1.6",
+    "posthog-js": "^1.467.8",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-hook-form": "^7.71.2",
